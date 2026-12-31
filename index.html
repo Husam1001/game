@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b1626"><meta name="apple-mobile-web-app-title" content="ملك التفحيط">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>ملك التفحيط: العالم المفتوح</title>
 <meta name="claude:search" content="لعبة سيارات ثلاثية الأبعاد بعالم مفتوح: تفحيط، وتطعيس وتغريز في الرمل، وجبال، ومدن مثل نيويورك وموسكو وفرايبورغ، وطائرة وقارب ومطاردات. تعمل بالكيبورد وباللمس على الجوال. Open-world 3D driving and drifting game with desert dunes, off-road and city driving, low-poly style.">
 <style>
@@ -49,6 +51,7 @@
   kbd { font: inherit; font-weight: 700; background: #fff2; border-radius: 6px; padding: 0 8px; }
   .keys { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; }
   #go { font-size: 21px; font-weight: 700; border: 0; border-radius: 12px; padding: 8px 40px; background: #ffd84a; color: #1a1024; margin: 8px 0; }
+  #install { font-size: 17px; font-weight: 700; border: 2px solid #ffd84a; border-radius: 12px; padding: 8px 22px; background: #ffd84a26; margin: 8px 0; margin-inline-start: 8px; }
   .items { display: flex; flex-wrap: wrap; gap: 8px; }
   .items button { background: #ffffff14; border: 2px solid #fff3; border-radius: 10px; padding: 5px 12px; line-height: 1.4; }
   .items button[aria-pressed=true] { border-color: #ffd84a; background: #ffd84a26; }
@@ -115,7 +118,8 @@
 <div id="menu"><div class="box">
   <h1>ملك التفحيط: العالم المفتوح</h1>
   <p id="sub">تجوّل بحرية بين مدينتك ونيويورك وموسكو الثلجية وفرايبورغ والغابة السوداء، وفي الجبال والطعوس والبحر. لا يوجد عدّاد وقت: اختر أي تحدٍّ متى شئت.</p>
-  <button id="go" disabled>جارٍ بناء العالم…</button>
+  <button id="go" disabled>جارٍ بناء العالم…</button><button id="install" hidden>📲 ثبّت اللعبة</button>
+  <p id="iosHint" hidden>📲 لتثبيت اللعبة على الآيفون: افتحها في سفاري، ثم اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».</p>
   <div class="cols">
     <div><canvas id="map" width="720" height="496"></canvas><div class="items" id="views" style="margin-top:8px"></div><p>اضغط على أي علامة ليقودك السهم إليها.</p><p>🌀 تفحيط · 🚀 قفزة · ⚡ رادار سرعة · 🚓 مطاردة · ✈️ طيران · 🚤 قارب · ⛰️ قمة · 🏜️ درب الطعوس · 🛟 تغريز</p><p id="prog"></p>
       <details><summary>🏜️ دليل التطعيس والتغريز</summary>
@@ -128,6 +132,20 @@
       <h2>التحكم</h2><div class="tkeys"><p>🕹️ <b>يسار الشاشة:</b> حرّك المقود يمينًا ويسارًا، وعلى الأقدام في كل الاتجاهات.</p><p>🦶 <b>البنزين:</b> أعلى الدواسة دعسة كاملة، وأسفلها دعسة هادئة تناسب الرمل.</p><p>🛠️ <b>الأدوات:</b> الدبل والتنسيم والأنوار والكاميرا والموكب والنزول من السيارة. الحرف في التعليمات هو نفسه المكتوب على الزر.</p><p>الأفضل أن تمسك الجوال بالعرض.</p></div><div class="keys"><span><kbd>الأسهم</kbd> أو <kbd dir="ltr">WASD</kbd> القيادة</span><span><kbd>المسافة</kbd> الجلنط</span><span><kbd dir="ltr">Shift</kbd> نيترو</span><span><kbd dir="ltr">E</kbd> مطاردة أو ركوب أو نزول</span><span><kbd dir="ltr">G</kbd> الدبل 2H / 4H / 4L</span><span><kbd dir="ltr">X</kbd> الدفلوك</span><span><kbd dir="ltr">Q</kbd> الونش</span><span><kbd dir="ltr">N</kbd> تنسيم الكفرات</span><span><kbd dir="ltr">P</kbd> وضع القيادة</span><span><kbd dir="ltr">L</kbd> درجة الأنوار</span><span><kbd dir="ltr">K</kbd> نهار أو ليل</span><span><kbd dir="ltr">Z</kbd> دعسة هادئة</span><span><kbd dir="ltr">B</kbd> حفر وصاجات</span><span><kbd dir="ltr">I</kbd> التعليمات</span><span><kbd dir="ltr">V</kbd> الموكب</span><span><kbd dir="ltr">F</kbd> النزول والمشي أو الركوب</span><span><kbd dir="ltr">H</kbd> البوري</span><span><kbd dir="ltr">T</kbd> تغيير الكفرات</span><span><kbd dir="ltr">C</kbd> الكاميرا</span><span><kbd dir="ltr">R</kbd> العودة للطريق</span><span><kbd dir="ltr">M</kbd> الصوت</span><span><kbd dir="ltr">Esc</kbd> الكراج والخريطة</span></div></div>
   </div>
 </div></div>
+<script>
+// التثبيت كتطبيق (PWA)
+(() => {
+  if (!location.protocol.startsWith("http")) return;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw", e));
+  const btn = document.getElementById("install"); let ask = null;
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; btn.hidden = false; });
+  addEventListener("appinstalled", () => { ask = null; btn.hidden = true; });
+  btn.onclick = () => { if (!ask) return; ask.prompt(); ask = null; btn.hidden = true; };
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const app = navigator.standalone || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
+  document.getElementById("iosHint").hidden = !ios || app;
+})();
+</script>
 <script type="text/plain" id="game">
 const $ = id => document.getElementById(id);
 const PHONE = matchMedia("(pointer: coarse)").matches && navigator.maxTouchPoints > 0; // جوال أو لوحي: اللمس هو وسيلة التحكم الأساسية

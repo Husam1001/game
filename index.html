@@ -1359,9 +1359,9 @@ document.querySelectorAll("#touch button").forEach(b => {
 /* ---------- اللعب الجماعي ----------
    اتصال مباشر بين الأجهزة (WebRTC) بدون سيرفر للعبة. الدخول برمز غرفة، أو يدويًا بتبادل رمزين إذا تعطلت خدمة الربط.
    المضيف في الوسط ويمرر بيانات كل ضيف إلى البقية. كل جهاز يحسب سيارته بنفسه ويرسل مكانها فقط. */
-const NET = { max: 6, hz: 15, sig: "wss://0.peerjs.com/peerjs", ice: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
+const NET = { max: 6, hz: 15, sig: {}, ice: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
 const mates = new Map(), links = new Map(), invites = new Map(); // mates: اللاعبون الآخرون، links: الاتصالات المفتوحة، invites: دعوات تنتظر الرد
-let role = null, myId = 0, netSeq = 0, sentMe = "", joinPc = null, placed = false, netGen = 0;
+let stopJoin = null, role = null, myId = 0, netSeq = 0, sentMe = "", joinPc = null, placed = false, netGen = 0;
 const TAGC = ["#ffd84a", "#4bd7ff", "#ff7ac0", "#7dff8a", "#ffa04b", "#c39bff"], RIDES = [null, "foot", "plane", "boat"];
 const fin = (v, a, b, d = 0) => typeof v === "number" && isFinite(v) ? clamp(v, a, b) : d, int = (v, n) => floor(fin(v, 0, n));
 const cleanName = s => String(s ?? "").replace(/[\p{C}<>]/gu, "").trim().slice(0, 16) || "لاعب";
@@ -1381,12 +1381,13 @@ async function unpack(text, kind) {
   if (!o || typeof o.s !== "string" || typeof o.i !== "string") throw Error("الرمز غير صالح.");
   if (o.k !== kind) throw Error(kind === "a" ? "هذه دعوة وليست رد صديقك. الصق الرمز الذي أرسله لك." : "هذا رمز رد وليس دعوة. اطلب من صديقك رابط الدعوة."); return o;
 }
-function newPc() {
-  const pc = new RTCPeerConnection({ iceServers: NET.ice }), l = { pc, id: 0, open: false, seen: performance.now() };
-  l.ctl = pc.createDataChannel("ctl", { negotiated: true, id: 0 }); l.pos = pc.createDataChannel("pos", { negotiated: true, id: 1, ordered: false, maxRetransmits: 0 });
+const newPc = () => wire({ pc: new RTCPeerConnection({ iceServers: NET.ice }), id: 0, open: false, seen: performance.now() }, 0);
+function wire(l, n) { // قناتان: ctl مضمونة للأحداث، وpos سريعة للحركة
+  const pc = l.pc; l.ctl = pc.createDataChannel("ctl", { negotiated: true, id: n }); l.pos = pc.createDataChannel("pos", { negotiated: true, id: n + 1, ordered: false, maxRetransmits: 0 });
   l.ctl.onmessage = e => { const m = parse(e.data); if (m && !Array.isArray(m)) onCtl(l, m); }; l.pos.onmessage = e => { const m = parse(e.data); if (Array.isArray(m)) onPos(l, m); };
   l.ctl.onclose = () => lost(l); return l;
 }
+const shut = l => l.conn ? l.conn.close() : l.pc.close();
 const parse = s => { if (typeof s !== "string" || s.length > 2000) return null; try { return JSON.parse(s); } catch { return null; } };
 const gathered = pc => new Promise(done => { if (pc.iceGatheringState === "complete") return done(); const t = setTimeout(done, 4000); pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); done(); } }); });
 const tell = (l, m) => { if (l.ctl.readyState === "open") l.ctl.send(JSON.stringify(m)); };
@@ -1394,14 +1395,14 @@ const tell = (l, m) => { if (l.ctl.readyState === "open") l.ctl.send(JSON.string
 async function invite() { // المضيف: دعوة جديدة لصديق واحد
   if (role === "guest") return; if (links.size + 1 >= NET.max) throw Error(`الغرفة مكتملة: ${NET.max} لاعبين.`);
   role = "host"; const gen = netGen, l = newPc(), i = Math.random().toString(36).slice(2, 8); l.ctl.onopen = () => welcome(l);
-  await l.pc.setLocalDescription(await l.pc.createOffer()); await gathered(l.pc); if (gen !== netGen) { l.pc.close(); return; }
+  await l.pc.setLocalDescription(await l.pc.createOffer()); await gathered(l.pc); if (gen !== netGen) { shut(l); return; }
   invites.set(i, l); return await pack({ k: "o", i, n: cleanName(save.name), s: l.pc.localDescription.sdp });
 }
 async function accept(text) { // المضيف: رد الصديق
   const o = await unpack(text, "a"), l = invites.get(o.i); if (!l) throw Error("هذا الرد لدعوة قديمة أو مستخدمة. أنشئ دعوة جديدة وأرسلها له.");
   if (links.size + 1 >= NET.max) throw Error(`الغرفة مكتملة: ${NET.max} لاعبين.`);
   try { await l.pc.setRemoteDescription({ type: "answer", sdp: o.s }); } catch { throw Error("الرمز غير صالح."); } invites.delete(o.i);
-  l.wait = setTimeout(() => { if (!l.open) { l.pc.close(); say(FAILED, true); } }, 30000);
+  l.wait = setTimeout(() => { if (!l.open) { shut(l); say(FAILED, true); } }, 30000);
 }
 const FAILED = "ما قدرت الأجهزة تتصل ببعضها. جرّبوا دعوة جديدة، أو اتصلوا بنفس الواي فاي: بعض شبكات الجوال تمنع الاتصال المباشر.";
 async function join(text) { // الضيف: يقرأ الدعوة ويعيد رمز الرد
@@ -1411,13 +1412,13 @@ async function join(text) { // الضيف: يقرأ الدعوة ويعيد رم
   await gathered(l.pc); if (gen !== netGen) return; return { host: cleanName(o.n), code: await pack({ k: "a", i: o.i, s: l.pc.localDescription.sdp }) };
 }
 function welcome(l) { // المضيف: اكتمل الاتصال
-  clearTimeout(l.wait); l.seen = performance.now(); if (links.size + 1 >= NET.max) { tell(l, { t: "end" }); setTimeout(() => l.pc.close(), 300); return; } let id = 1; while (links.has(id)) id++; l.id = id; l.open = true; links.set(id, l); tell(l, { t: "you", id }); tell(l, { t: "info", id: 0, ...myInfo() });
+  clearTimeout(l.wait); l.seen = performance.now(); if (links.size + 1 >= NET.max) { tell(l, { t: "end", full: true }); setTimeout(() => shut(l), 300); return; } let id = 1; while (links.has(id)) id++; l.id = id; l.open = true; links.set(id, l); tell(l, { t: "you", id }); tell(l, { t: "info", id: 0, ...myInfo() });
   for (const [k, r] of mates) tell(l, { t: "info", id: k, ...r.info });
 }
 function onCtl(l, m) {
   l.seen = performance.now();
   if (role === "host") { if (m.t === "info") { const q = cleanInfo(m); setMate(l.id, q); for (const o of links.values()) if (o !== l) tell(o, { t: "info", id: l.id, ...q }); } return; }
-  if (m.t === "you") { myId = int(m.id, NET.max - 1); room(); } else if (m.t === "info") { const id = int(m.id, NET.max - 1); if (id !== myId) setMate(id, cleanInfo(m)); } else if (m.t === "bye") dropMate(int(m.id, NET.max - 1)); else if (m.t === "end") lost(l, true);
+  if (m.t === "end" && m.full) { leaveRoom(true); say(`الغرفة مكتملة: ${NET.max} لاعبين.`, true); } else if (m.t === "you") { myId = int(m.id, NET.max - 1); room(); } else if (m.t === "info") { const id = int(m.id, NET.max - 1); if (id !== myId) setMate(id, cleanInfo(m)); } else if (m.t === "bye") dropMate(int(m.id, NET.max - 1)); else if (m.t === "end") lost(l, true);
 }
 function setMate(id, q) {
   if (q.name === "لاعب") q.name += " " + (id + 1);
@@ -1427,13 +1428,13 @@ function setMate(id, q) {
 }
 function dropMate(id) { const r = mates.get(id); if (!r) return; mates.delete(id); r.tag?.remove(); toast(`${r.info.name} طلع من اللعب`, "#fff", 2); room(); }
 function lost(l, ended) {
-  if (role === "host") { if (links.get(l.id) !== l) return; links.delete(l.id); l.pc.close(); dropMate(l.id); for (const o of links.values()) tell(o, { t: "bye", id: l.id }); }
+  if (role === "host") { if (links.get(l.id) !== l) return; links.delete(l.id); shut(l); dropMate(l.id); for (const o of links.values()) tell(o, { t: "bye", id: l.id }); }
   else if (l === joinPc && l.open) { const code = roomCode; leaveRoom(true); if (code && !ended) { rejoin(code); return; } toast(ended ? "المضيف أنهى الغرفة" : "انقطع الاتصال بالمضيف", "#ff8f8f", 2.5); say(ended ? "المضيف أنهى الغرفة." : "انقطع الاتصال بالمضيف. اطلب دعوة جديدة إذا أردت الرجوع.", true); }
 }
 function leaveRoom(quiet) {
-  netGen++; const all = [...links.values(), ...invites.values(), ...calls.values()]; if (role === "host") for (const l of links.values()) tell(l, { t: "end" }); if (joinPc) all.push(joinPc);
-  role = joinPc = null; myId = 0; sentMe = ""; links.clear(); invites.clear(); calls.clear(); sig?.close(); sig = null; roomCode = null; for (const r of mates.values()) r.tag?.remove(); mates.clear();
-  for (const l of new Set(all)) { clearTimeout(l.wait); setTimeout(() => l.pc.close(), 200); } room(); if (!quiet) say("طلعت من الغرفة.");
+  netGen++; const all = [...links.values(), ...invites.values()]; if (role === "host") for (const l of links.values()) tell(l, { t: "end" }); if (joinPc) all.push(joinPc);
+  role = joinPc = null; myId = 0; sentMe = ""; links.clear(); invites.clear(); for (const c of calls.values()) c.close(); calls.clear(); { const o = sig; sig = null; if (o) setTimeout(() => o.destroy(), 250); } roomCode = null; stopJoin?.(); stopJoin = null; for (const r of mates.values()) r.tag?.remove(); mates.clear();
+  for (const l of new Set(all)) { clearTimeout(l.wait); setTimeout(() => shut(l), 200); } room(); if (!quiet) say("طلعت من الغرفة.");
 }
 function onPos(l, m) { // [رقم اللاعب، التسلسل، ...الحالة]
   l.seen = performance.now(); if (m.length !== 21) return; const id = role === "host" ? l.id : int(m[0], NET.max - 1), r = mates.get(id); if (!r || id === myId) return;
@@ -1493,54 +1494,43 @@ function mateDots(g, k, ox, oy, s, edge) { // على الخريطة؛ edge يب�
   for (const r of mates.values()) if (live(r)) { let [x, y] = mp(r.x, r.z); x = x * k + ox; y = y * k + oy; if (edge) { const d = hypot(x - 160, y - 160); if (d > edge) { x = 160 + (x - 160) / d * edge; y = 160 + (y - 160) / d * edge; } } g.fillStyle = TAGC[r.id]; g.strokeStyle = "#000"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); g.stroke(); }
 }
 
-/* الغرفة: رمز من أربعة أحرف. خدمة PeerJS المجانية توصل رسائل التعارف بين الأجهزة فقط، ثم يصير الاتصال مباشرًا */
+/* الغرفة: رمز من أربعة أحرف. خدمة PeerJS المجانية تعرّف الأجهزة ببعضها فقط، ثم يصير الاتصال مباشرًا */
 let sig = null, roomCode = null, calls = new Map(); // calls: أصدقاء في طور الاتصال بالمضيف
-const ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), v => ABC[v % ABC.length]).join(""), myPeer = "tafheet-p-" + rid(16);
+const ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), v => ABC[v % ABC.length]).join(""), myKey = rid(16);
 const readCode = t => { const s = String(t).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).toUpperCase(), m = /ROOM=([A-Z0-9]{4})/.exec(s)?.[1] || s.replace(/[\s-]/g, ""); return m.length === 4 && [...m].every(c => ABC.includes(c)) ? m : null; };
 const NOSIG = "خدمة الربط لا ترد الآن. تأكد من الإنترنت وجرّب مرة ثانية، أو استخدم «الربط اليدوي» تحت.";
-function signal(id, onMsg) { // يعيد قناة التعارف بعد فتحها، ويعيد فتحها إذا انقطعت
-  return new Promise((ok, no) => {
-    const token = rid(12), o = { dead: false, send: (type, dst, payload) => { if (o.ws?.readyState === 1) o.ws.send(JSON.stringify({ type, dst, payload })); }, close: () => { o.dead = true; clearInterval(o.beat); clearTimeout(o.again); clearTimeout(o.late); o.ws?.close(); } }; let first = true;
-    const ready = () => { if (!first) return; first = false; clearTimeout(o.late); ok(o); }, fail = why => { if (!first) return; first = false; o.close(); no(Error(why)); };
-    o.open = () => {
-      if (o.dead || o.ws && o.ws.readyState < 2) return; let ws; try { ws = o.ws = new WebSocket(`${NET.sig}?key=peerjs&id=${id}&token=${token}&version=1.5.5`); } catch { return fail(NOSIG); }
-      ws.onopen = () => setTimeout(() => ws.readyState === 1 && ready(), 1500); // الخدمة لا ترسل OPEN عند الرجوع بنفس الاسم
-      ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } if (!m || o.dead) return; if (m.type === "OPEN") ready(); else if (m.type === "ID-TAKEN") fail("taken"); else if (m.type === "ERROR") fail(NOSIG); else onMsg(m); };
-      ws.onclose = () => { if (ws !== o.ws || o.dead) return; if (first) return fail(NOSIG); clearTimeout(o.again); o.again = setTimeout(o.open, 2500); };
-    };
-    o.late = setTimeout(() => fail(NOSIG), 10000); o.beat = setInterval(() => { if (o.ws?.readyState === 1) o.ws.send('{"type":"HEARTBEAT"}'); }, 5000); o.open();
+let lib = null; const loadLib = () => lib ??= new Promise((ok, no) => { const s = document.createElement("script"); s.src = "peerjs.min.js"; s.onload = ok; s.onerror = () => { lib = null; s.remove(); no(Error(NOSIG)); }; document.head.append(s); });
+async function signal(id) { // يسجل الجهاز في خدمة التعارف
+  await loadLib(); return new Promise((ok, no) => {
+    const p = new Peer(id, { config: { iceServers: NET.ice }, debug: 0, ...NET.sig }); let open = false; const late = setTimeout(() => fail(NOSIG), 12000), fail = why => { if (open) return; clearTimeout(late); p.destroy(); no(Error(why)); };
+    p.on("open", () => { open = true; clearTimeout(late); ok(p); }); p.on("error", e => fail(e.type === "unavailable-id" ? "taken" : NOSIG));
+    p.on("disconnected", () => { if (open) setTimeout(() => wake(p), 2500); });
   });
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) sig?.open(); });
-const trickle = (l, dst) => l.pc.onicecandidate = e => { if (e.candidate) sig?.send("CANDIDATE", dst, { c: e.candidate.toJSON() }); };
-async function addCand(l, c) { if (!c || typeof c.candidate !== "string") return; if (!l.pc.remoteDescription) { if ((l.cand ??= []).length < 40) l.cand.push(c); return; } try { await l.pc.addIceCandidate(c); } catch {} }
-const flush = l => { const q = l.cand || []; l.cand = []; for (const c of q) addCand(l, c); };
+const wake = p => { if (p && p === sig && role === "host" && p.disconnected && !p.destroyed) try { p.reconnect(); } catch {} }; // المضيف يرجع للخدمة حتى يقدر غيره يدخل
+document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(sig); });
+// قناتا اللعبة تُفتحان داخل اتصال PeerJS نفسه بعد اكتماله
+const fromConn = conn => { const l = wire({ pc: conn.peerConnection, id: 0, open: false, seen: performance.now(), conn }, 20); return l; };
 
 async function openRoom() { // المضيف
   leaveRoom(true); role = "host"; const gen = netGen; let o, code;
-  for (let k = 0; !o; k++) { code = rid(4); try { o = await signal("tafheet-room-" + code, onCall); } catch (e) { if (gen !== netGen) return; if (e.message !== "taken" || k > 4) { leaveRoom(true); throw e.message === "taken" ? Error(NOSIG) : e; } } if (gen !== netGen) { o?.close(); return; } }
-  sig = o; roomCode = code; room();
+  for (let k = 0; !o; k++) { code = rid(4); try { o = await signal("tafheet-room-" + code); } catch (e) { if (gen !== netGen) return; if (e.message !== "taken" || k > 4) { leaveRoom(true); throw e.message === "taken" ? Error(NOSIG) : e; } } if (gen !== netGen) { o?.destroy(); return; } }
+  sig = o; roomCode = code; o.on("connection", c => { if (sig === o) onCall(c); else c.close(); }); room();
 }
-async function onCall(m) { // المضيف: صديق يطلب الدخول
-  const src = m.src, p = m.payload; if (role !== "host" || typeof src !== "string" || !p) return;
-  if (m.type === "CANDIDATE") { const l = calls.get(src); if (l) addCand(l, p.c); return; } if (m.type !== "OFFER" || typeof p.sdp !== "string") return;
-  for (const l of [...links.values()]) if (l.src === src) lost(l); const old = calls.get(src); if (old) { clearTimeout(old.wait); old.pc.close(); calls.delete(src); } // رجع بعد انقطاع
-  if (links.size + 1 >= NET.max || calls.size > 9) { sig?.send("ANSWER", src, { full: true }); return; }
-  const l = newPc(); l.src = src; calls.set(src, l); trickle(l, src); const end = () => { clearTimeout(l.wait); if (calls.get(src) === l) calls.delete(src); };
-  l.ctl.onopen = () => { end(); welcome(l); }; l.wait = setTimeout(() => { end(); if (!l.open) l.pc.close(); }, 30000);
-  try { await l.pc.setRemoteDescription({ type: "offer", sdp: p.sdp }); flush(l); await l.pc.setLocalDescription(await l.pc.createAnswer()); sig?.send("ANSWER", src, { sdp: l.pc.localDescription.sdp }); } catch { end(); l.pc.close(); }
+function onCall(c) { // المضيف: صديق يطلب الدخول
+  const key = typeof c.metadata?.k === "string" ? c.metadata.k.slice(0, 32) : c.peer; if (calls.size > 9) { c.close(); return; } calls.get(key)?.close(); calls.set(key, c);
+  const end = () => { clearTimeout(t); if (calls.get(key) === c) calls.delete(key); }, t = setTimeout(() => { end(); c.close(); }, 30000); c.on("close", end); c.on("error", end);
+  c.on("open", () => { end(); if (role !== "host") { c.close(); return; } for (const l of [...links.values()]) if (l.key === key) lost(l); /* رجع بعد انقطاع */ const l = fromConn(c); l.key = key; l.ctl.onopen = () => welcome(l); });
 }
 async function enterRoom(code) { // الضيف: ينتهي عند اكتمال الاتصال
-  leaveRoom(true); role = "guest"; placed = false; roomCode = code; room(); const gen = netGen, l = joinPc = newPc(), dst = "tafheet-room-" + code; let done, bad, stage = "ما لقيت الغرفة " + code + ". تأكد من الرمز، وأن صاحب الغرفة فاتح اللعبة.";
-  const wait = new Promise((a, b) => { done = a; bad = b; }); wait.catch(() => {});
+  leaveRoom(true); role = "guest"; placed = false; roomCode = code; room(); const gen = netGen, none = "ما لقيت الغرفة " + code + ". تأكد من الرمز، وأن صاحب الغرفة فاتح اللعبة.";
   try {
-    const o = await signal(myPeer, m => {
-      if (gen !== netGen || m.src !== dst) return; const p = m.payload || {};
-      if (m.type === "EXPIRE" || m.type === "LEAVE") { if (!l.open && !l.pc.remoteDescription) bad(Error(stage)); } else if (m.type === "CANDIDATE") addCand(l, p.c);
-      else if (m.type === "ANSWER") { if (p.full) bad(Error(`الغرفة مكتملة: ${NET.max} لاعبين.`)); else if (typeof p.sdp === "string" && l.pc.signalingState === "have-local-offer") { stage = FAILED; l.pc.setRemoteDescription({ type: "answer", sdp: p.sdp }).then(() => flush(l), () => bad(Error(FAILED))); } }
-    });
-    if (gen !== netGen) { o.close(); return; } sig = o; trickle(l, dst); guestOpen(l, done); await l.pc.setLocalDescription(await l.pc.createOffer()); o.send("OFFER", dst, { sdp: l.pc.localDescription.sdp });
-    l.wait = setTimeout(() => bad(Error(stage)), 25000); await wait; clearTimeout(l.wait); o.close(); if (sig === o) sig = null;
+    const o = await signal("tafheet-p-" + rid(16)); if (gen !== netGen) { o.destroy(); return; } sig = o; const c = o.connect("tafheet-room-" + code, { reliable: true, metadata: { k: myKey } });
+    await new Promise((ok, no) => {
+      const t = setTimeout(() => no(Error(c.peerConnection?.remoteDescription ? FAILED : none)), 25000), bad = s => { clearTimeout(t); no(Error(s)); }; stopJoin = () => bad("stop");
+      o.on("error", e => { if (e.type === "peer-unavailable") bad(none); }); c.on("error", () => bad(FAILED)); c.on("close", () => bad(FAILED));
+      c.on("open", () => { if (gen !== netGen) return; const l = joinPc = fromConn(c); guestOpen(l, () => { clearTimeout(t); ok(); }); });
+    }); if (gen === netGen) o.disconnect(); // خلص دور خدمة التعارف
   } catch (e) { if (gen !== netGen) return; leaveRoom(true); throw e; }
 }
 const guestOpen = (l, f) => l.ctl.onopen = () => { l.open = true; l.seen = performance.now(); links.set(0, l); sentMe = ""; f?.(); };

@@ -52,6 +52,12 @@
   .keys { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; }
   #go { font-size: 21px; font-weight: 700; border: 0; border-radius: 12px; padding: 8px 40px; background: #ffd84a; color: #1a1024; margin: 8px 0; }
   #install { font-size: 17px; font-weight: 700; border: 2px solid #ffd84a; border-radius: 12px; padding: 8px 22px; background: #ffd84a26; margin: 8px 0; margin-inline-start: 8px; }
+  #mpOpen { font-size: 17px; font-weight: 700; border: 2px solid #4bd7ff; border-radius: 12px; padding: 8px 22px; background: #4bd7ff26; margin: 8px 0; margin-inline-start: 8px; }
+  #mp { background: #ffffff12; border: 1px solid #4bd7ff66; border-radius: 12px; padding: 12px 16px; margin: 6px 0; }
+  #mp button { background: #ffffff1a; border: 1px solid #fff5; border-radius: 9px; padding: 6px 16px; min-height: 42px; } #mp button.main { border-color: #4bd7ff; background: #4bd7ff33; font-weight: 700; } #mp button:disabled { opacity: .5; }
+  #mp input, #mp textarea { font: inherit; color: #fff; background: #0006; border: 1px solid #fff5; border-radius: 9px; padding: 6px 12px; user-select: text; -webkit-user-select: text; max-width: 100%; } #mp textarea { display: block; width: 100%; height: 62px; resize: none; direction: ltr; margin: 6px 0; }
+  #mp .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; } #mp small { opacity: .8; display: block; } #mpMsg { color: #8dffb4; font-weight: 700; } #mpMsg.bad { color: #ff9a8f; } #mpList { margin: 6px 0; padding: 0; list-style: none; font-weight: 700; } #mpList li { margin: 6px 0; } #mpList button { color: #fff; margin-inline-start: 8px; }
+  #tags { position: fixed; left: 0; top: 0; direction: ltr; pointer-events: none; } #tags div { position: absolute; left: 0; top: 0; white-space: pre; unicode-bidi: plaintext; text-align: center; font-weight: 700; font-size: 15px; line-height: 1.3; text-shadow: 0 1px 4px #000, 0 0 2px #000; }
   .items { display: flex; flex-wrap: wrap; gap: 8px; }
   .items button { background: #ffffff14; border: 2px solid #fff3; border-radius: 10px; padding: 5px 12px; line-height: 1.4; }
   .items button[aria-pressed=true] { border-color: #ffd84a; background: #ffd84a26; }
@@ -96,6 +102,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="tags"></div>
 <canvas id="mini" width="320" height="320"></canvas>
 <div class="hud" id="money"></div>
 <div class="hud" id="nav"><span id="arrow">▲</span><div id="dist"></div></div>
@@ -118,7 +125,18 @@
 <div id="menu"><div class="box">
   <h1>ملك التفحيط: العالم المفتوح</h1>
   <p id="sub">تجوّل بحرية بين مدينتك ونيويورك وموسكو الثلجية وفرايبورغ والغابة السوداء، وفي الجبال والطعوس والبحر. لا يوجد عدّاد وقت: اختر أي تحدٍّ متى شئت.</p>
-  <button id="go" disabled>جارٍ بناء العالم…</button><button id="install" hidden>📲 ثبّت اللعبة</button>
+  <button id="go" disabled>جارٍ بناء العالم…</button><button id="mpOpen">👥 العب مع أصدقائك</button><button id="install" hidden>📲 ثبّت اللعبة</button>
+  <div id="mp" hidden>
+    <div class="row"><label for="mpName">اسمك</label><input id="mpName" maxlength="16" placeholder="لاعب" autocomplete="off"></div>
+    <p id="mpMsg" role="status"></p><ul id="mpList"></ul>
+    <div class="row" id="mpPick"><button id="mpCreate" class="main">أنشئ غرفة</button><button id="mpEnter">عندي دعوة</button></div>
+    <div id="mpHost" hidden><b>1. أرسل رابط الدعوة لصديقك</b><textarea id="mpLink" readonly aria-label="رابط الدعوة"></textarea><div class="row"><button id="mpCopy1">نسخ</button><button id="mpShare1">مشاركة</button><button id="mpNew">دعوة لصديق آخر</button></div><small>كل رابط لصديق واحد.</small>
+      <b>2. الصق الرمز الذي رد به عليك</b><textarea id="mpAns" aria-label="رمز رد صديقك" autocomplete="off" spellcheck="false"></textarea><div class="row"><button id="mpOk" class="main">اتصل</button></div></div>
+    <div id="mpJoin" hidden><div id="mpInvBox"><b>1. الصق رابط الدعوة</b><textarea id="mpInv" aria-label="رابط الدعوة الذي وصلك" autocomplete="off" spellcheck="false"></textarea><div class="row"><button id="mpRead" class="main">التالي</button></div></div>
+      <div id="mpReplyBox" hidden><b>2. أرسل هذا الرمز لصاحب الدعوة</b><textarea id="mpReply" readonly aria-label="رمز الرد"></textarea><div class="row"><button id="mpCopy2">نسخ</button><button id="mpShare2">مشاركة</button></div></div></div>
+    <div class="row"><button id="mpLeave" hidden>اطلع من الغرفة</button></div>
+    <small>الاتصال مباشر بين أجهزتكم، حتى 6 لاعبين. الرابط والرمز يحتويان عنوان الإنترنت (IP) لجهازك، فأرسلهما لمن تثق به فقط.</small>
+  </div>
   <p id="iosHint" hidden>📲 لتثبيت اللعبة على الآيفون: افتحها في سفاري، ثم اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».</p>
   <div class="cols">
     <div><canvas id="map" width="720" height="496"></canvas><div class="items" id="views" style="margin-top:8px"></div><p>اضغط على أي علامة ليقودك السهم إليها.</p><p>🌀 تفحيط · 🚀 قفزة · ⚡ رادار سرعة · 🚓 مطاردة · ✈️ طيران · 🚤 قارب · ⛰️ قمة · 🏜️ درب الطعوس · 🛟 تغريز</p><p id="prog"></p>
@@ -615,8 +633,11 @@ const store = () => { try { localStorage.setItem("drift-open", JSON.stringify(sa
 const stars = p => p.t === "chase" || p.t === "peak" ? (save.best[p.id] ? 3 : 0) : GOALS[p.t].filter(g => (save.best[p.id] || 0) >= g).length;
 let ME = CARS[0]; const rigOf = i => save.rig[i] ??= { l: [0, 0], t: [0, 0], s: [0, 0] };
 function build() { // مواصفات سيارتك بعد التجهيز
-  const S = CARS[save.car], k = S.awd ? rigOf(save.car) : null, l = k ? k.l[1] : 0, t = k ? k.t[1] : 0, q = k ? k.s[1] : 0, w0 = S.y > .45 ? 1.2 : 1, wr = w0 * [1, 1.08, 1.17][t];
-  ME = { ...S, lift: l, tk: t, sk: q, wr, ww: [1, 1.15, 1.45][t], y: S.y + l * .1 + .37 * (wr - w0), top: S.top * [1, .97, .92][t], grip: S.grip * [1, .96, .9][t] * [1, .98, .95][l], sand: S.sand * [1, 1.05, 1.1][t] };
+  const k = CARS[save.car].awd ? rigOf(save.car) : null; ME = specOf(save.car, ...(k ? [k.l[1], k.t[1], k.s[1]] : [0, 0, 0]));
+}
+function specOf(i, l, t, q) { // l الرفعة، t الكفرات، q المساعدات
+  const S = CARS[i]; if (!S.awd) l = t = q = 0; const w0 = S.y > .45 ? 1.2 : 1, wr = w0 * [1, 1.08, 1.17][t];
+  return { ...S, lift: l, tk: t, sk: q, wr, ww: [1, 1.15, 1.45][t], y: S.y + l * .1 + .37 * (wr - w0), top: S.top * [1, .97, .92][t], grip: S.grip * [1, .96, .9][t] * [1, .98, .95][l], sand: S.sand * [1, 1.05, 1.1][t] };
 }
 function carMesh(s, c, cop) {
   const o = [], dark = [.08,.08,.11], glass = [.14,.2,.3], top = s.y + s.bh, L = s.len / 2, w = s.w;
@@ -1215,13 +1236,13 @@ function draw() {
     const crew = () => { if (ride === "foot") { man(c, "pMe", c.sp, c.ph, c.y); for (const p of people) man(p, p.m, p.sp, p.ph, ground(p.x, p.z)); } if (save.convoy) for (const m of convoy) { const F = 1.6, sl = Math.atan((ground(m.x + sin(m.a) * F, m.z + cos(m.a) * F) - ground(m.x - sin(m.a) * F, m.z - cos(m.a) * F)) / (2 * F)); render(m.m, mul(mul(move(m.x, ground(m.x, m.z), m.z), rotY(m.a)), rotX(-sl))); } };
     const mine = () => { if (ride === "foot") return; if (ride) { render(ride, base); if (ride === "plane") render("prop", mul(base, mul(move(0, 1.6, 4.2), rotZ(clock * (8 + c.v))))); return; } if (c.chute) render("chute", base); render("me", mul(base, mul(move(0, .04 + c.h, 0), mul(rotX(c.bp), rotZ(c.br))))); tyres.forEach((t, i) => { const s = wr * (t.flat ? .7 : 1); render(t.flat ? "rim" : "wheel", mul(base, mul(move((i % 2 ? -1 : 1) * S.w * .46, .37 * s + t.j, (i < 2 ? 1 : -1) * S.len * .31), mul(rotY(i < 2 ? -c.st * .5 : 0), mul(rotX(c.spin), mul(scale(s), fat)))))); }); };
     const others = d => { for (const o of traffic) if (seen(o, d)) render(o.mesh, mul(move(o.x, max(0, dune(o.x, o.z)), o.z), rotY(o.a))); if (chase) for (const o of chase.cops) render("cop", mul(move(o.x, ground(o.x, o.z), o.z), rotY(o.a))); for (const k of cones) if (seen(k, d * .5)) render("cone", mul(move(k.x, k.y, k.z), mul(rotX(k.rx), rotZ(k.rz)))); };
-    const vis = Object.keys(SEEN).filter(k => { const [x, z, u, v] = SEEN[k]; return hypot(max(0, abs(eye[0] - x) - u), max(0, abs(eye[2] - z) - v)) < gq.far; }), homeV = vis.includes("home"); render("base"); render("baseC"); if (homeV) { render("land"); render("cast"); } for (const v of vis) if (v !== "home") { render(v); render(v + "C"); } if (vis.includes("ny")) render("neon" + floor(clock * .7) % 2); mine(); others(gq.near); others2(); crew(); gold.forEach((g, i) => { if (!save.gold.includes(i) && seen(g, 400)) render("gold", mul(move(g.x, max(0, dune(g.x, g.z)) + .7 + sin(clock * 2) * .2, g.z), rotY(clock * 2))); });
+    const vis = Object.keys(SEEN).filter(k => { const [x, z, u, v] = SEEN[k]; return hypot(max(0, abs(eye[0] - x) - u), max(0, abs(eye[2] - z) - v)) < gq.far; }), homeV = vis.includes("home"); render("base"); render("baseC"); if (homeV) { render("land"); render("cast"); } for (const v of vis) if (v !== "home") { render(v); render(v + "C"); } if (vis.includes("ny")) render("neon" + floor(clock * .7) % 2); mine(); others(gq.near); others2(); crew(); drawMates(man, seen, gq.near * 1.4); gold.forEach((g, i) => { if (!save.gold.includes(i) && seen(g, 400)) render("gold", mul(move(g.x, max(0, dune(g.x, g.z)) + .7 + sin(clock * 2) * .2, g.z), rotY(clock * 2))); });
     const s = skyP.u; gl.useProgram(skyP.p); gl.uniform3fv(s.X, X); gl.uniform3fv(s.Y, Y); gl.uniform3fv(s.Z, Z); gl.uniform3fv(s.L, l.L); gl.uniform3fv(s.F, l.F); gl.uniform3fv(s.T, l.T); gl.uniform2f(s.R, t * asp, t); gl.uniform4fv(s.Q, Q);
     const sb = bufs.sky; gl.bindBuffer(gl.ARRAY_BUFFER, sb.b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 40, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 40, 12); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 40, 24); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.useProgram(mainP.p); gl.enable(gl.BLEND); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
     if (l.sh > .02 && gq.sh) { // ظلال حقيقية تتبع الشمس، والاستنسل يمنع تراكبها
       gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); gl.uniform1f(u.S, l.sh); const SL = norm([l.L[0], max(l.L[1], .28), l.L[2]]); gl.uniform3fv(u.L, SL);
-      gl.uniform3f(u.G, 0, 1, 0); gl.uniform3f(u.O, 0, .05, 0); render("baseC"); if (homeV) render("cast"); for (const v of vis) if (v !== "home") render(v + "C"); others(160); others2(true); crew();
+      gl.uniform3f(u.G, 0, 1, 0); gl.uniform3f(u.O, 0, .05, 0); render("baseC"); if (homeV) render("cast"); for (const v of vis) if (v !== "home") render(v + "C"); others(160); others2(true); crew(); drawMates(man, seen, 160);
       if (dry(c.x, c.z)) { const h = 1.2, g = norm([(ground(c.x - h, c.z) - ground(c.x + h, c.z)) / (2*h), 1, (ground(c.x, c.z - h) - ground(c.x, c.z + h)) / (2*h)]); gl.uniform3fv(u.G, c.air ? UP : g); gl.uniform3f(u.O, c.x, gy + .07, c.z); mine(); }
       gl.disable(gl.STENCIL_TEST); gl.uniform1f(u.S, 0); gl.uniform3fv(u.L, l.L);
     }
@@ -1241,11 +1262,13 @@ function draw() {
     if (target) beam(q, target.x, target.z, 1.6, 120, [1,.95,.5], 10, .6);
     if (chase) chase.cops.forEach((k, i) => { if (!k.dead) { const on = floor(clock * 6 + i) % 2; spr(k.x, ground(k.x, k.z) + 1.9, k.z, 2.6, on ? [1,.1,.1,.75] : [.15,.35,1,.75]); } });
     for (const o of traffic) if (l.night > .3 && seen(o, 200)) for (const s of [-.65, .65]) spr(o.x + sin(o.a) * 2.4 + cos(o.a) * s, .7, o.z + cos(o.a) * 2.4 - sin(o.a) * s, .7, [1,.95,.7,.6 * l.night]);
+    mateLights(spr, l.night, seen);
     for (const s of smoke) spr(s.x, s.y, s.z, s.size, [...(s.size < .3 ? s.col : s.col.map(v => v * dim)), s.life / s.max * (s.size < .3 ? 1 : .38)]);
     const sn = snowAt(eye[2]); if (sn > .1) for (let k = 0; k < (190 + 260 * wet) * sn; k++) { const h = (a, m) => { const v = sin(k * a) * 43758.5; return (v - floor(v)) * m; }, W = 36, x = eye[0] + ((h(1.7, W) + clock * 1.6 + sin(clock + k) - eye[0]) % W + W) % W - W / 2, z = eye[2] + ((h(2.9, W) + clock * .9 - eye[2]) % W + W) % W - W / 2, y = eye[1] + 8 - (h(4.3, 16) + clock * (2.2 + h(5.1, 1.5) + wet * 3)) % 16; spr(x, y, z, .055 + h(3.3, .05), [dim, dim, dim, .95]); }
     if (wet > .05 && sn < .5) for (let k = 0; k < 220 * wet; k++) { const h = (a, m) => { const v = sin(k * a) * 43758.5; return (v - floor(v)) * m; }, x = eye[0] + ((h(1.7, 40) - eye[0]) % 40 + 40) % 40 - 20, z = eye[2] + ((h(2.9, 40) - eye[2]) % 40 + 40) % 40 - 20, y = eye[1] + 9 - (h(4.3, 18) + clock * 26) % 18, w = .012, C = [.8,.88,1,.4], a = [x - X[0]*w, y, z - X[2]*w], b = [x + X[0]*w, y, z + X[2]*w], d = [b[0], y + .8, b[2]], e = [a[0], y + .8, a[2]]; quad(q, a, b, d, e, C, GLOW); }
     buffer("fx", q, gl.DYNAMIC_DRAW); render("fx");
   }
+  if (mates.size) nameTags(mul(P, V));
   if (hudN++ % (gqHud())) return; hud(ca);
 }
 
@@ -1273,7 +1296,7 @@ function hud(ca) {
   { const near = inDunes(c.x, c.z) || hypot(c.x - CAMP.x, c.z - CAMP.z) < 45, ask = save.tips === null, on = state === "play" && !ride && near && save.tips !== false; $("coach").hidden = !on; $("bTools").classList.toggle("warn", on && !ask && tipNow[1].includes("زر")); if (on) { if (!ask) { tipHold -= 1; const t = coach(); if (t[0] !== tipNow[0] && (tipHold <= 0 || t[0].endsWith("!") || t[0].startsWith("ميلان"))) { tipNow = t; tipHold = 24; } else if (t[0] === tipNow[0]) tipNow = t; } $("cHead").textContent = ask ? "أهلًا بك في الطعوس 🏜️ " : tipNow[0] + ": "; $("cText").textContent = ask ? "تبي تعليمات أثناء القيادة؟ تقدر تغيّرها أي وقت بزر I." : tipNow[1]; $("cYes").hidden = !ask; $("cYes").textContent = "نعم، علّمني"; $("cNo").textContent = ask ? "لا، أعرف" : "I إخفاء"; } }
   $("prompt").hidden = !prompt || state !== "play"; if (prompt) { $("prompt").textContent = "E " + { bog: "بدء تحدي التغريز 🛟", trail: "بدء درب الطعوس 🏜️", chase: "بدء المطاردة 🚓", fly: "ركوب الطائرة ✈️", sea: "ركوب القارب 🚤", exit: "العودة إلى السيارة 🚙", in: "اركب سيارتك 🚙", chute: "القفز بالمظلة مع السيارة 🪂" }[prompt.t]; $("prompt").style.background = prompt.t === "chase" ? "#c92b2b" : "#157a63"; }
   const g = $("mini").getContext("2d"), k = 1.5, [mx, my] = mp(c.x, c.z), ox = 160 - mx * k, oy = 160 - my * k; g.fillStyle = c.x > SEA ? "#2b7a9b" : "#c9a06c"; g.fillRect(0, 0, 320, 320); g.drawImage(mapImg, ox, oy, 2350 * k, 2650 * k); icons(g, k, ox, oy, 30);
-  if (chase) for (const o of chase.cops) if (!o.dead) { const [x, y] = mp(o.x, o.z); g.fillStyle = floor(clock * 6) % 2 ? "#f33" : "#36f"; g.beginPath(); g.arc(x*k+ox, y*k+oy, 8, 0, 7); g.fill(); } me(g, 160, 160, 15);
+  if (chase) for (const o of chase.cops) if (!o.dead) { const [x, y] = mp(o.x, o.z); g.fillStyle = floor(clock * 6) % 2 ? "#f33" : "#36f"; g.beginPath(); g.arc(x*k+ox, y*k+oy, 8, 0, 7); g.fill(); } mateDots(g, k, ox, oy, 9, 146); me(g, 160, 160, 15);
 }
 function buy(price, fn) { if (save.money < price) return; save.money -= price; fn(); store(); if (price) { tone(880, .12, .2); tone(1320, .2, .2, 1320, .1); } dress(); garage(); }
 function chip(box, name, sub, on, off, fn, css) { const b = document.createElement("button"); if (css) { b.className = "sw"; b.style.background = css; b.setAttribute("aria-label", name); b.title = name; } else { b.textContent = name; const s = document.createElement("small"); s.textContent = sub; b.append(s); } b.setAttribute("aria-pressed", on); b.disabled = off; b.onclick = fn; $(box).append(b); }
@@ -1292,7 +1315,7 @@ function garage() {
   [["بدون موكب", "قيادة منفردة"], ["موكب الحراسة", "4 سيارات ودراجتان"], ["الموكب الملكي", "8 سيارات و4 دراجات"]].forEach(([n, d], i) => chip("conv", n, d, save.convoy === i, false, () => { setConvoy(i, true); if (!i) people = []; else if (ride === "foot") parked.s = max(0, endS() - 9.5); garage(); }));
   SMOKE.forEach(([n, , p], i) => { const own = save.smokes.includes(i); chip("smk", n, own ? (save.smoke === i ? "مستخدم" : "ملكك") : num(p) + " ريال", save.smoke === i, !own && save.money < p, () => buy(own ? 0 : p, () => { if (!own) save.smokes.push(i); save.smoke = i; })); });
   $("prog").textContent = `النجوم: ${POIS.reduce((s, p) => s + stars(p), 0)} من ${POIS.length * 3} · الدلال الذهبية المخبأة: ${save.gold.length} من ${gold.length} · الرصيد: ${num(save.money)} ريال`;
-  const g = $("map").getContext("2d"), v = VIEWS[view], k = v.s * 2, ox = 360 + (v.x - 2900) * v.s, oy = 248 + (v.z - 2650) * v.s; g.fillStyle = "#1d3a48"; g.fillRect(0, 0, 720, 496); g.drawImage(mapImg, ox, oy, 2350 * k, 2650 * k); icons(g, k, ox, oy, view ? 22 : 15); const [x, y] = mp(car.x, car.z); me(g, x * k + ox, y * k + oy, 11);
+  const g = $("map").getContext("2d"), v = VIEWS[view], k = v.s * 2, ox = 360 + (v.x - 2900) * v.s, oy = 248 + (v.z - 2650) * v.s; g.fillStyle = "#1d3a48"; g.fillRect(0, 0, 720, 496); g.drawImage(mapImg, ox, oy, 2350 * k, 2650 * k); icons(g, k, ox, oy, view ? 22 : 15); const [x, y] = mp(car.x, car.z); mateDots(g, k, ox, oy, 8); me(g, x * k + ox, y * k + oy, 11);
   if (!view) { g.font = "bold 19px sans-serif"; g.lineWidth = 4; g.strokeStyle = "#000b"; g.fillStyle = "#fff"; for (const [t, X, Z] of [["مدينتك", -100, -400], ["الجبال", -1250, 420], ["الطعوس", -1250, -820], ["نيويورك", NYX, 830], ["موسكو", MK.x, 2480], ["فرايبورغ", FB.x, -1480]]) { const [a, b] = mp(X, Z); g.strokeText(t, a * k + ox, b * k + oy); g.fillText(t, a * k + ox, b * k + oy); } }
   VIEWS.forEach((v, i) => chip("views", v.n, "", view === i, false, () => { view = i; garage(); })); TRIPS.forEach(([n, p], i) => chip("trip", n, "انتقل الآن", false, !!chase, () => travel(n, p)));
 }
@@ -1329,9 +1352,170 @@ document.querySelectorAll("#touch button").forEach(b => {
   b.onpointerdown = e => { keys.add(k); b.classList.add("on"); b.setPointerCapture(e.pointerId); amt(e); }; b.onpointermove = e => { if (keys.has(k) && b.classList.contains("on")) amt(e); };
   b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { keys.delete(k); b.classList.remove("on"); b.style.background = ""; if (q) ta[q] = 1; };
 });
+/* ---------- اللعب الجماعي ----------
+   اتصال مباشر بين الأجهزة (WebRTC) بدون سيرفر للعبة. المضيف يرسل رابط دعوة، والصديق يرد برمز، ثم يتصلان.
+   المضيف في الوسط ويمرر بيانات كل ضيف إلى البقية. كل جهاز يحسب سيارته بنفسه ويرسل مكانها فقط. */
+const NET = { max: 6, hz: 15, ice: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
+const mates = new Map(), links = new Map(), invites = new Map(); // mates: اللاعبون الآخرون، links: الاتصالات المفتوحة، invites: دعوات تنتظر الرد
+let role = null, myId = 0, netSeq = 0, sentMe = "", joinPc = null, placed = false, netGen = 0;
+const TAGC = ["#ffd84a", "#4bd7ff", "#ff7ac0", "#7dff8a", "#ffa04b", "#c39bff"], RIDES = [null, "foot", "plane", "boat"];
+const fin = (v, a, b, d = 0) => typeof v === "number" && isFinite(v) ? clamp(v, a, b) : d, int = (v, n) => floor(fin(v, 0, n));
+const cleanName = s => String(s ?? "").replace(/[\p{C}<>]/gu, "").trim().slice(0, 16) || "لاعب";
+const myInfo = () => { const k = CARS[save.car].awd ? rigOf(save.car) : null; return { name: cleanName(save.name), car: save.car, paint: save.paint, smoke: save.smoke, rig: k ? [k.l[1], k.t[1], k.s[1]] : [0, 0, 0] }; };
+function cleanInfo(m) { const r = Array.isArray(m.rig) ? m.rig : []; return { name: cleanName(m.name), car: int(m.car, CARS.length - 1), paint: int(m.paint, PAINT.length - 1), smoke: int(m.smoke, SMOKE.length - 1), rig: [0, 1, 2].map(i => int(r[i], 2)) }; }
+
+// الرمز: وصف الاتصال مضغوطًا في نص واحد. D1 مضغوط، وD0 للمتصفحات القديمة
+const pipe = async (data, s) => new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(s)).arrayBuffer());
+async function pack(o) {
+  let d = new TextEncoder().encode(JSON.stringify(o)), v = "D0"; if (window.CompressionStream) try { d = await pipe(d, new CompressionStream("deflate-raw")); v = "D1"; } catch {}
+  return v + btoa(String.fromCharCode(...d)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+async function unpack(text, kind) {
+  const found = [String(text), String(text).replace(/\s+/g, "")].map(t => /D[01][\w-]{60,8000}/.exec(t)?.[0]).filter(Boolean); if (!found.length) throw Error("ما لقيت رمزًا صحيحًا. انسخ الرسالة كاملة والصقها هنا."); // بعض التطبيقات تقسم الرمز على أسطر
+  let o; for (const m of found) if (!o) try { let d = Uint8Array.from(atob(m.slice(2).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)); if (m[1] === "1") d = await pipe(d, new DecompressionStream("deflate-raw")); o = JSON.parse(new TextDecoder().decode(d)); } catch {}
+  if (!o) throw Error("الرمز ناقص أو تغيّر أثناء النسخ. انسخه كاملًا مرة ثانية.");
+  if (!o || typeof o.s !== "string" || typeof o.i !== "string") throw Error("الرمز غير صالح.");
+  if (o.k !== kind) throw Error(kind === "a" ? "هذه دعوة وليست رد صديقك. الصق الرمز الذي أرسله لك." : "هذا رمز رد وليس دعوة. اطلب من صديقك رابط الدعوة."); return o;
+}
+function newPc() {
+  const pc = new RTCPeerConnection({ iceServers: NET.ice }), l = { pc, id: 0, open: false, seen: performance.now() };
+  l.ctl = pc.createDataChannel("ctl", { negotiated: true, id: 0 }); l.pos = pc.createDataChannel("pos", { negotiated: true, id: 1, ordered: false, maxRetransmits: 0 });
+  l.ctl.onmessage = e => { const m = parse(e.data); if (m && !Array.isArray(m)) onCtl(l, m); }; l.pos.onmessage = e => { const m = parse(e.data); if (Array.isArray(m)) onPos(l, m); };
+  l.ctl.onclose = () => lost(l); return l;
+}
+const parse = s => { if (typeof s !== "string" || s.length > 2000) return null; try { return JSON.parse(s); } catch { return null; } };
+const gathered = pc => new Promise(done => { if (pc.iceGatheringState === "complete") return done(); const t = setTimeout(done, 4000); pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); done(); } }); });
+const tell = (l, m) => { if (l.ctl.readyState === "open") l.ctl.send(JSON.stringify(m)); };
+
+async function invite() { // المضيف: دعوة جديدة لصديق واحد
+  if (role === "guest") return; if (links.size + 1 >= NET.max) throw Error(`الغرفة مكتملة: ${NET.max} لاعبين.`);
+  role = "host"; const gen = netGen, l = newPc(), i = Math.random().toString(36).slice(2, 8); l.ctl.onopen = () => welcome(l);
+  await l.pc.setLocalDescription(await l.pc.createOffer()); await gathered(l.pc); if (gen !== netGen) { l.pc.close(); return; }
+  invites.set(i, l); return await pack({ k: "o", i, n: cleanName(save.name), s: l.pc.localDescription.sdp });
+}
+async function accept(text) { // المضيف: رد الصديق
+  const o = await unpack(text, "a"), l = invites.get(o.i); if (!l) throw Error("هذا الرد لدعوة قديمة أو مستخدمة. أنشئ دعوة جديدة وأرسلها له.");
+  if (links.size + 1 >= NET.max) throw Error(`الغرفة مكتملة: ${NET.max} لاعبين.`);
+  try { await l.pc.setRemoteDescription({ type: "answer", sdp: o.s }); } catch { throw Error("الرمز غير صالح."); } invites.delete(o.i);
+  l.wait = setTimeout(() => { if (!l.open) { l.pc.close(); say(FAILED, true); } }, 30000);
+}
+const FAILED = "ما قدرت الأجهزة تتصل ببعضها. جرّبوا دعوة جديدة، أو اتصلوا بنفس الواي فاي: بعض شبكات الجوال تمنع الاتصال المباشر.";
+async function join(text) { // الضيف: يقرأ الدعوة ويعيد رمز الرد
+  const o = await unpack(text, "o"); leaveRoom(true); const gen = netGen, l = joinPc = newPc(); role = "guest"; placed = false;
+  l.ctl.onopen = () => { l.open = true; links.set(0, l); sentMe = ""; };
+  try { await l.pc.setRemoteDescription({ type: "offer", sdp: o.s }); await l.pc.setLocalDescription(await l.pc.createAnswer()); } catch { leaveRoom(true); throw Error("الدعوة غير صالحة. اطلب رابطًا جديدًا."); }
+  await gathered(l.pc); if (gen !== netGen) return; return { host: cleanName(o.n), code: await pack({ k: "a", i: o.i, s: l.pc.localDescription.sdp }) };
+}
+function welcome(l) { // المضيف: اكتمل الاتصال
+  clearTimeout(l.wait); let id = 1; while (links.has(id)) id++; l.id = id; l.open = true; links.set(id, l); tell(l, { t: "you", id }); tell(l, { t: "info", id: 0, ...myInfo() });
+  for (const [k, r] of mates) tell(l, { t: "info", id: k, ...r.info });
+}
+function onCtl(l, m) {
+  l.seen = performance.now();
+  if (role === "host") { if (m.t === "info") { const q = cleanInfo(m); setMate(l.id, q); for (const o of links.values()) if (o !== l) tell(o, { t: "info", id: l.id, ...q }); } return; }
+  if (m.t === "you") { myId = int(m.id, NET.max - 1); room(); } else if (m.t === "info") { const id = int(m.id, NET.max - 1); if (id !== myId) setMate(id, cleanInfo(m)); } else if (m.t === "bye") dropMate(int(m.id, NET.max - 1)); else if (m.t === "end") lost(l);
+}
+function setMate(id, q) {
+  const old = mates.get(id), r = old || { id, seq: -1, x: 0, y: -99, z: 0, a: 0, vx: 0, vz: 0, spin: 0, ph: 0, st: 0, pitch: 0, roll: 0, ok: false, at: -1e9, pts: 0, mult: 1, ride: null, park: [0, 0, 0] };
+  r.info = q; r.S = specOf(q.car, ...q.rig); if (gl) buffer("mate" + id, carMesh(r.S, PAINT[q.paint][1])); mates.set(id, r);
+  if (!old) { toast(`👋 ${q.name} دخل معك`, TAGC[id], 2.5); tone(660, .15, .2); tone(990, .2, .2, 990, .12); } room();
+}
+function dropMate(id) { const r = mates.get(id); if (!r) return; mates.delete(id); r.tag?.remove(); toast(`${r.info.name} طلع من اللعب`, "#fff", 2); room(); }
+function lost(l) {
+  if (role === "host") { if (links.get(l.id) !== l) return; links.delete(l.id); l.pc.close(); dropMate(l.id); for (const o of links.values()) tell(o, { t: "bye", id: l.id }); }
+  else if (l === joinPc) { leaveRoom(true); toast("انقطع الاتصال بالمضيف", "#ff8f8f", 2.5); say("انقطع الاتصال بالمضيف. اطلب دعوة جديدة إذا أردت الرجوع.", true); }
+}
+function leaveRoom(quiet) {
+  netGen++; const all = [...links.values(), ...invites.values()]; if (role === "host") for (const l of links.values()) tell(l, { t: "end" }); if (joinPc) all.push(joinPc);
+  role = joinPc = null; myId = 0; sentMe = ""; links.clear(); invites.clear(); for (const r of mates.values()) r.tag?.remove(); mates.clear();
+  for (const l of new Set(all)) { clearTimeout(l.wait); setTimeout(() => l.pc.close(), 200); } room(); if (!quiet) say("طلعت من الغرفة.");
+}
+function onPos(l, m) { // [رقم اللاعب، التسلسل، ...الحالة]
+  l.seen = performance.now(); if (m.length !== 21) return; const id = role === "host" ? l.id : int(m[0], NET.max - 1), r = mates.get(id); if (!r || id === myId) return;
+  const s = m.map(v => fin(v, -1e9, 1e9)); s[0] = id; if (s[1] <= r.seq) return; r.seq = s[1]; r.at = performance.now();
+  Object.assign(r, { sx: fin(s[2], -4000, 4000), sy: fin(s[3], -50, 900), sz: fin(s[4], -4000, 4000), sa: s[5] % (2 * PI), sp: fin(s[6], -2, 2), sr: fin(s[7], -7, 7), vx: fin(s[8], -150, 150), vy: fin(s[9], -80, 80), vz: fin(s[10], -150, 150), st: fin(s[11], -1, 1), ride: RIDES[int(s[12], 3)], flags: int(s[13], 15), lamp: int(s[14], 3), pts: fin(s[15], 0, 1e8), mult: int(s[16], 8), park: [fin(s[17], -4000, 4000), fin(s[18], -4000, 4000), s[19] % (2 * PI)], vf: fin(s[20], -150, 150) });
+  if (!r.ready || hypot(r.sx - r.x, r.sz - r.z) > 30) { Object.assign(r, { x: r.sx, y: r.sy, z: r.sz, a: r.sa, pitch: r.sp, roll: r.sr, ready: true, ok: false }); }
+  if (role === "host") { for (const o of links.values()) if (o !== l) post(o, s); }
+  else if (id === 0 && !placed) { placed = true; if (state === "menu" && !r.ride) putCar(...beside(r, myId)); }
+}
+const post = (l, s) => { if (l.pos.readyState === "open" && l.pos.bufferedAmount < 20000) l.pos.send(JSON.stringify(s)); };
+const beside = (r, k = 1) => { const [x, z, a] = r.ride && r.ride !== "foot" ? r.park : [r.x, r.z, r.a], s = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 3.6; return [x + cos(a) * s, z - sin(a) * s, a]; }; // مكان بجانب لاعب
+function sendMe() {
+  if (!links.size) return; const now = performance.now();
+  for (const l of [...links.values()]) if (now - l.seen > 45000) lost(l); // جهاز سكت طويلًا
+  const q = JSON.stringify(myInfo()); if (q !== sentMe) { sentMe = q; for (const l of links.values()) tell(l, { t: "info", id: myId, ...JSON.parse(q) }); }
+  const c = car, on = state === "play", p = parked || c, n = v => Math.round(v * 100) / 100, fl = c.flip ? c.flip.s * c.flip.end * smooth(0, 1.1, c.flip.t) : 0;
+  const s = [myId, ++netSeq, n(c.x), n(c.y - (ride ? 0 : c.sink * .34)), n(c.z), n(wrap(c.a)), n(c.pitch), n(c.roll + fl), ...(on ? [n(c.vx), n(c.air ? c.vy : 0), n(c.vz)] : [0, 0, 0]), n(c.st), max(0, RIDES.indexOf(ride)), on ? (c.drift ? 1 : 0) + (c.boost ? 2 : 0) + (c.sand ? 4 : 0) : 8, save.lamp, round(pend), mult, n(p.x), n(p.z), n(wrap(p.a)), on ? n(c.vf) : 0];
+  for (const l of links.values()) post(l, s);
+}
+setInterval(sendMe, 1000 / NET.hz);
+const live = r => r.ready && performance.now() - r.at < 6000;
+function netStep(dt) { // حركة سلسة بين الرسائل، واصطدام سيارتك بسيارات أصدقائك
+  const c = car;
+  for (const r of mates.values()) {
+    if (!live(r)) continue; const age = min(.4, (performance.now() - r.at) / 1000), k = 1 - exp(-11 * dt);
+    r.x += r.vx * dt; r.y += r.vy * dt; r.z += r.vz * dt; r.x += (r.sx + r.vx * age - r.x) * k; r.y += (r.sy + r.vy * age - r.y) * k; r.z += (r.sz + r.vz * age - r.z) * k; r.a += wrap(r.sa - r.a) * k; r.pitch += (r.sp - r.pitch) * k; r.roll += (r.sr - r.roll) * k; r.spin += r.vf / (.37 * r.S.wr) * dt; r.ph += r.vf * dt * 3.1;
+    if (state !== "play") continue; const S = r.S, back = s => [r.x - sin(r.a) * S.len * .31 + cos(r.a) * .85 * s, r.z - cos(r.a) * S.len * .31 - sin(r.a) * .85 * s];
+    if (!r.ride && hypot(r.x - c.x, r.z - c.z) < 250) {
+      const tint = r.flags & 4 ? [.86,.68,.47] : SMOKE[r.info.smoke][1] || [0, 2.1, 4.2].map(v => .6 + .4 * sin(clock * 3 + v));
+      if (r.flags & 1 && Math.random() < dt * 60) for (const s of [-1, 1]) { const p = back(s); puff(p[0], r.y + .3, p[1], r.vx * .15 + rand(-1, 1), 1, r.vz * .15 + rand(-1, 1), tint, .5, rand(.7, 1.3)); }
+      if (r.flags & 2) for (const s of [-.5, .5]) puff(r.x - sin(r.a) * S.len * .55 + cos(r.a) * s, r.y + .35, r.z - cos(r.a) * S.len * .55 - sin(r.a) * s, r.vx * .7, 0, r.vz * .7, [.3,.8,1], .22, .14);
+    }
+    const dx = c.x - r.x, dz = c.z - r.z, d = hypot(dx, dz) || .01; if (d > 4) r.ok = true; // لا تصادم حتى تبتعدا أول مرة
+    if (ride || r.ride || !r.ok || d > 2.7 || abs(c.y - r.y) > 1.6) continue;
+    const nx = dx / d, nz = dz / d, rel = (c.vx - r.vx) * nx + (c.vz - r.vz) * nz; c.x += nx * (2.7 - d) * .5; c.z += nz * (2.7 - d) * .5; if (rel < 0) { c.vx -= nx * rel * .6; c.vz -= nz * rel * .6; crash(nx, nz, -rel); }
+  }
+}
+function drawMates(man, seen, d) {
+  for (const r of mates.values()) if (live(r)) {
+    const S = r.S, body = (x, y, z, a, p, q, sp, st) => { const b = mul(mul(move(x, y, z), rotY(a)), mul(rotX(p), rotZ(q))), fat = [S.ww,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]; render("mate" + r.id, mul(b, move(0, .04, 0))); for (let i = 0; i < 4; i++) render("wheel", mul(b, mul(move((i % 2 ? -1 : 1) * S.w * .46, .37 * S.wr, (i < 2 ? 1 : -1) * S.len * .31), mul(rotY(i < 2 ? -st * .5 : 0), mul(rotX(sp), mul(scale(S.wr), fat)))))); };
+    if (r.ride && seen({ x: r.park[0], z: r.park[1] }, d)) body(r.park[0], ground(r.park[0], r.park[1]), r.park[1], r.park[2], 0, 0, 0, 0);
+    if (!seen(r, r.ride === "plane" ? d * 3 : d)) continue;
+    if (!r.ride) body(r.x, r.y, r.z, r.a, r.pitch, r.roll, r.spin, r.st); else if (r.ride === "foot") man(r, "pMe", abs(r.vf), r.ph, r.y);
+    else { const b = mul(mul(move(r.x, r.y, r.z), rotY(r.a)), mul(rotX(r.pitch), rotZ(r.roll))); render(r.ride, b); if (r.ride === "plane") render("prop", mul(b, mul(move(0, 1.6, 4.2), rotZ(clock * 40)))); }
+  }
+}
+function mateLights(spr, night, seen) { if (night > .15) for (const r of mates.values()) if (live(r) && !r.ride && r.lamp && seen(r, 300)) for (const s of [-1, 1]) spr(r.x + sin(r.a) * (r.S.len / 2 + .15) + cos(r.a) * s * r.S.w * .36, r.y + r.S.y + r.S.bh * .5, r.z + cos(r.a) * (r.S.len / 2 + .15) - sin(r.a) * s * r.S.w * .36, [0, .55, .85, 1.1][r.lamp] * night, [1,.97,.85,.75]); }
+function nameTags(M) { // أسماء اللاعبين فوق سياراتهم
+  for (const r of mates.values()) {
+    r.tag ??= $("tags").appendChild(document.createElement("div")); const t = r.tag, h = r.ride === "plane" ? 5 : r.ride === "foot" ? 2.3 : 2.9, p = [r.x, r.y + h, r.z, 1], q = [0, 1, 3].map(i => M[i] * p[0] + M[4 + i] * p[1] + M[8 + i] * p[2] + M[12 + i]), dist = hypot(r.x - car.x, r.z - car.z);
+    t.hidden = state !== "play" || !live(r) || q[2] < 1 || dist > 900; if (t.hidden) continue;
+    t.style.color = TAGC[r.id]; t.style.transform = `translate(-50%, -100%) translate(${round((q[0] / q[2] + 1) / 2 * innerWidth)}px, ${round((1 - q[1] / q[2]) / 2 * innerHeight)}px)`;
+    const s = r.info.name + (r.flags & 8 ? " ⏸" : "") + (dist > 60 ? ` · ${num(dist)} م` : "") + (r.pts > 20 ? `\n${num(r.pts)} × ${r.mult}` : ""); if (t.textContent !== s) t.textContent = s;
+  }
+}
+function mateDots(g, k, ox, oy, s, edge) { // على الخريطة؛ edge يبقي البعيد على حافة الخريطة الصغيرة
+  for (const r of mates.values()) if (live(r)) { let [x, y] = mp(r.x, r.z); x = x * k + ox; y = y * k + oy; if (edge) { const d = hypot(x - 160, y - 160); if (d > edge) { x = 160 + (x - 160) / d * edge; y = 160 + (y - 160) / d * edge; } } g.fillStyle = TAGC[r.id]; g.strokeStyle = "#000"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); g.stroke(); }
+}
+
+/* نافذة اللعب الجماعي */
+function say(s, bad) { $("mpMsg").textContent = s; $("mpMsg").className = bad ? "bad" : ""; if (s && !$("mp").hidden) $("mpMsg").scrollIntoView({ block: "start" }); }
+function room() {
+  const on = role === "host" || links.size > 0, list = $("mpList"); list.textContent = ""; $("mpLeave").hidden = !role; $("mpPick").hidden = !!role; if (!role) $("mpHost").hidden = $("mpJoin").hidden = true;
+  if (role === "guest" && links.size) { $("mpJoin").hidden = true; } $("mpOpen").textContent = mates.size ? `👥 معك ${mates.size + 1} لاعبين` : "👥 العب مع أصدقائك";
+  if (on && mates.size) { const li = document.createElement("li"); li.textContent = cleanName(save.name) + " (أنت)"; li.style.color = TAGC[myId]; list.append(li); }
+  for (const r of mates.values()) { const li = document.createElement("li"), b = document.createElement("button"); li.textContent = r.info.name + " "; li.style.color = TAGC[r.id]; b.textContent = "اذهب إليه"; b.onclick = () => { if (!live(r)) { say("مكانه غير معروف الآن. انتظر لحظة وجرّب.", true); return; } if (chase) { say("أكمل المطاردة أولًا.", true); return; } r.ok = false; $("mp").hidden = true; travel("عند " + r.info.name, beside(r)); }; li.append(b); list.append(li); }
+  if (mates.size) say("متصلون. اضغط «انطلق» والعبوا.");
+}
+async function busy(b, f) { b.disabled = true; try { await f(); } catch (e) { say(e.message || "صار خطأ. جرّب مرة ثانية.", true); } b.disabled = false; }
+async function copy(id) { const t = $(id); try { await navigator.clipboard.writeText(t.value); } catch { t.select(); document.execCommand("copy"); } say("تم النسخ ✅"); }
+const newInvite = () => busy($("mpNew"), async () => { $("mpHost").hidden = false; $("mpPick").hidden = true; $("mpLink").value = ""; say("جارٍ تجهيز الدعوة…"); let c; try { c = await invite(); } catch (e) { if (!links.size) leaveRoom(true); throw e; } if (!c) return; $("mpLink").value = location.href.split("#")[0] + "#join=" + c; $("mpLeave").hidden = false; say("الدعوة جاهزة. أرسلها لصديق واحد."); });
+const openJoin = v => { $("mpPick").hidden = true; $("mpJoin").hidden = false; $("mpReplyBox").hidden = true; $("mpInvBox").hidden = false; $("mpInv").value = v || ""; $("mpLeave").hidden = false; if (v) readInvite(); };
+const readInvite = () => busy($("mpRead"), async () => { say("جارٍ قراءة الدعوة…"); const v = $("mpInv").value, r = await join(v); if (!r) return; $("mpPick").hidden = true; $("mpJoin").hidden = false; $("mpLeave").hidden = false; $("mpReply").value = r.code; $("mpReplyBox").hidden = false; $("mpInvBox").hidden = true; say(`أرسل الرمز إلى ${r.host}، وخلّ هذه الصفحة مفتوحة حتى يلصقه عنده.`); });
+if (window.RTCPeerConnection) {
+  $("mpName").value = save.name || ""; $("mpName").onchange = () => { save.name = cleanName($("mpName").value); $("mpName").value = save.name; store(); };
+  $("mpOpen").onclick = () => { $("mp").hidden = !$("mp").hidden; if (!$("mp").hidden) $("mp").scrollIntoView({ block: "nearest" }); };
+  $("mpCreate").onclick = $("mpNew").onclick = newInvite; $("mpEnter").onclick = () => { openJoin(""); say("الصق رابط الدعوة الذي وصلك."); }; $("mpRead").onclick = readInvite; $("mpLeave").onclick = () => leaveRoom();
+  $("mpOk").onclick = () => busy($("mpOk"), async () => { await accept($("mpAns").value); $("mpAns").value = ""; $("mpLink").value = ""; say("جارٍ الاتصال…"); });
+  $("mpCopy1").onclick = () => copy("mpLink"); $("mpCopy2").onclick = () => copy("mpReply");
+  for (const [b, id, t] of [["mpShare1", "mpLink", "تعال العب معي ملك التفحيط"], ["mpShare2", "mpReply", "رمز الرد"]]) { $(b).hidden = !navigator.share; $(b).onclick = () => $(id).value && navigator.share(id === "mpLink" ? { title: t, url: $(id).value } : { text: $(id).value }).catch(() => {}); }
+  const fromLink = () => { const m = /#join=(D[01][\w-]+)/.exec(location.hash); if (!m) return; history.replaceState(null, "", location.href.split("#")[0]); openMenu(); $("mp").hidden = false; if (role) { say("أنت في غرفة الآن. اطلع منها أولًا ثم افتح الدعوة من جديد.", true); return; } openJoin(m[1]); };
+  addEventListener("hashchange", fromLink); addEventListener("pagehide", e => { if (!e.persisted && role) leaveRoom(true); }); room(); say(""); fromLink();
+} else $("mpOpen").hidden = true;
+
 $("open").hidden = true; if (PHONE) touchUI(true); garage(); $("go").disabled = false; $("go").textContent = "انطلق";
 let prev = performance.now();
-function frame(now) { const dt = min(PHONE ? .05 : .033, max(0, (now - prev) / 1000)); adapt(now - prev); prev = now; if (state !== "pause") step(dt); if (state !== "pause" || hudN % 30 === 0) draw(); else hudN++; requestAnimationFrame(frame); }
+function frame(now) { const dt = min(PHONE ? .05 : .033, max(0, (now - prev) / 1000)); adapt(now - prev); prev = now; if (state !== "pause") step(dt); if (mates.size) netStep(dt); if (state !== "pause" || hudN % 30 === 0) draw(); else hudN++; requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 </script>
 <script>requestAnimationFrame(() => setTimeout(() => { const s = document.createElement("script"); s.textContent = document.getElementById("game").textContent; document.body.append(s); }, 30));</script>

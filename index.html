@@ -615,7 +615,9 @@ const CARS = [
   { name: "جيب صحراوي", a: 5.4, p: 92, price: 9000, top: 45, acc: 21, grip: 1.05, sand: 1.05, w: 2, len: 4.5, y: .58, bh: .62, cz: -.45, cl: 3, ch: .8, tz: .85, spare: 1, awd: 1 },
   { name: "رياضية", a: 8, p: 150, price: 18000, top: 52, acc: 25, grip: 1.08, sand: .7, w: 1.95, len: 4.5, y: .28, bh: .5, cz: -.35, cl: 2.1, ch: .5, tz: .5, wing: 1 },
   { name: "سوبر", a: 10.5, p: 238, price: 45000, top: 60, acc: 31, grip: 1.15, sand: .65, w: 2.05, len: 4.7, y: .22, bh: .44, cz: 0, cl: 2.5, ch: .46, tz: .35, wing: 1 },
-  { name: "الجيب الملكي", a: 9.6, p: 195, price: 0, top: 93, acc: 28, grip: 1.2, sand: .95, w: 2.14, len: 5.2, y: .52, bh: .74, cz: -.55, cl: 3.5, ch: .74, tz: .8, lux: 1, awd: 1 }
+  { name: "الجيب الملكي", a: 9.6, p: 195, price: 0, top: 93, acc: 28, grip: 1.2, sand: .95, w: 2.14, len: 5.2, y: .52, bh: .74, cz: -.55, cl: 3.5, ch: .74, tz: .8, lux: 1, awd: 1 },
+  { name: "قاطرة حاويات", sub: "جزأين: رأس ومقطورة", a: 3.4, p: 62, price: 0, top: 34, acc: 12, grip: 1.05, sand: .6, turn: .6, w: 2.5, len: 6.4, y: .6, bh: .2, cz: 1.7, cl: 2.6, ch: 2.3, tz: .9, wr: 1.4, tr: { h: -1.4, D: 7.6, f: 1, r: 10.3, w: 1.3, m: "trl0" } },
+  { name: "قاطرة صهريج", sub: "جزأين: رأس ومقطورة", a: 3.8, p: 78, price: 12000, top: 37, acc: 13, grip: 1.05, sand: .6, turn: .6, w: 2.5, len: 6.4, y: .6, bh: 1.1, cz: 1.1, cl: 1.5, ch: 1.2, tz: .9, wr: 1.4, nose: 1, tr: { h: -1.4, D: 7.6, f: 1, r: 10.3, w: 1.3, m: "trl1" } }
 ];
 // أوضاع القيادة: pw القوة، ramp سرعة استجابة الدعسة، g الثبات، y حدة اللف، s ليونة المساعدات
 const MODE = [
@@ -631,8 +633,8 @@ const RIG = {
 const PAINT = [["أحمر",[.9,.1,.1]],["أبيض",[.95,.95,.95]],["أسود",[.07,.07,.09]],["أزرق",[.08,.4,.95]],["أصفر",[1,.75,.05]],["أخضر",[.08,.6,.3]]];
 const SMOKE = [["أبيض",[.93,.9,.92],0],["ذهبي",[1,.75,.2],800],["أزرق",[.3,.6,1],1200],["وردي",[1,.4,.75],1200],["أخضر",[.3,1,.5],1200],["قوس قزح",null,5000]];
 const UPS = { e: ["المحرك", 1500], g: ["الثبات", 1200], n: ["النيترو", 1000], t: ["الكفرات", 1200] };
-let save = { money: 1532, own: [0, 5], car: 5, paint: 2, smoke: 0, smokes: [0], up: { e: 0, g: 0, n: 0, t: 0 }, best: { 6: 143, 16: 17 }, gold: [], convoy: 0, mode: 1, sky: 0, lamp: 1, tips: null, rig: {}, gfx: 0 };
-try { const s = JSON.parse(localStorage.getItem("drift-open")); if (s && s.up && s.own) { save = { ...save, ...s, up: { ...save.up, ...s.up } }; if (!save.own.includes(5)) { save.own.push(5); save.car = 5; } } } catch {}
+let save = { money: 1532, own: [0, 5, 6], car: 5, paint: 2, smoke: 0, smokes: [0], up: { e: 0, g: 0, n: 0, t: 0 }, best: { 6: 143, 16: 17 }, gold: [], convoy: 0, mode: 1, sky: 0, lamp: 1, tips: null, rig: {}, gfx: 0 };
+try { const s = JSON.parse(localStorage.getItem("drift-open")); if (s && s.up && s.own) { save = { ...save, ...s, up: { ...save.up, ...s.up } }; if (!save.own.includes(5)) { save.own.push(5); save.car = 5; } if (!save.own.includes(6)) save.own.push(6); } } catch {}
 const store = () => { try { localStorage.setItem("drift-open", JSON.stringify(save)); } catch {} };
 const stars = p => p.t === "chase" || p.t === "peak" ? (save.best[p.id] ? 3 : 0) : GOALS[p.t].filter(g => (save.best[p.id] || 0) >= g).length;
 let ME = CARS[0]; const rigOf = i => save.rig[i] ??= { l: [0, 0], t: [0, 0], s: [0, 0] };
@@ -640,10 +642,29 @@ function build() { // مواصفات سيارتك بعد التجهيز
   const k = CARS[save.car].awd ? rigOf(save.car) : null; ME = specOf(save.car, ...(k ? [k.l[1], k.t[1], k.s[1]] : [0, 0, 0]));
 }
 function specOf(i, l, t, q) { // l الرفعة، t الكفرات، q المساعدات
-  const S = CARS[i]; if (!S.awd) l = t = q = 0; const w0 = S.y > .45 ? 1.2 : 1, wr = w0 * [1, 1.08, 1.17][t];
-  return { ...S, lift: l, tk: t, sk: q, wr, ww: [1, 1.15, 1.45][t], y: S.y + l * .1 + .37 * (wr - w0), top: S.top * [1, .97, .92][t], grip: S.grip * [1, .96, .9][t] * [1, .98, .95][l], sand: S.sand * [1, 1.05, 1.1][t] };
+  const S = CARS[i]; if (!S.awd) l = t = q = 0; const w0 = S.wr || (S.y > .45 ? 1.2 : 1), wr = w0 * [1, 1.08, 1.17][t];
+  return { ...S, lift: l, tk: t, sk: q, wr, ww: S.tr ? 1.25 : [1, 1.15, 1.45][t], y: S.y + l * .1 + .37 * (wr - w0), top: S.top * [1, .97, .92][t], grip: S.grip * [1, .96, .9][t] * [1, .98, .95][l], sand: S.sand * [1, 1.05, 1.1][t] };
+}
+function truckMesh(s, c) { // رأس القاطرة: بمقدمة مسطحة، أو بخشم طويل (nose)
+  const o = [], dark = [.08,.08,.11], glass = [.14,.2,.3], chr = [.78,.78,.82], L = s.len / 2, w = s.w, lamp = [1,.97,.8], amber = [1,.6,.1];
+  for (const k of [-1, 1]) { box(o, k * .42, .62, -.3, .18, .26, s.len - .8, dark); box(o, k * 1.02, .42, .55, .42, .5, 1.1, chr); box(o, k * .9, 1.06, -1.42, .62, .06, 2.3, dark); } // الشاصي والتانكي والرفارف
+  box(o, 0, .88, s.tr.h, 1, .14, 1.1, [.2,.2,.22]); box(o, 0, .5, -L + .1, 1.9, .2, .12, dark); for (const k of [-1, 1]) box(o, k * .75, .54, -L + .03, .34, .13, .06, [1,.1,.08], 1, 1, true);
+  const roof = s.nose ? 3.05 : 3.25, back = .3, front = s.nose ? 1.75 : L - .05, mid = (back + front) / 2, D = front - back;
+  box(o, 0, .75, mid, w * .96, 1.15, D, c); box(o, 0, 1.9, mid, w * .94, .85, D, glass, .95, .93); box(o, 0, 2.72, mid, w * .92, roof - 2.72, D * .95, c, .94, .9); for (const k of [-1, 1]) { box(o, k * w * .455, 1.9, back + .25, .1, .85, .5, c); box(o, k * (w / 2 + .18), 1.75, front - .15, .08, .75, .24, dark); }
+  box(o, 0, roof, back + .5, w * .84, .5, .8, c, .92, .45); for (const k of [-.9, -.45, 0, .45, .9]) box(o, k, roof - .1, front - .12, .16, .09, .1, amber, 1, 1, true); // صاد الهواء وأنوار السقف
+  if (s.nose) { box(o, 0, .75, 2.4, 1.5, 1.05, 1.5, c, .9, .97); box(o, 0, .78, L - .02, 1.15, .95, .08, chr); for (let k = 0; k < 5; k++) box(o, 0, .86 + k * .17, L + .03, 1.02, .06, .04, dark); for (const k of [-1, 1]) { box(o, k * .98, .95, 2, .5, .18, 1.5, c); box(o, k * .98, 1.0, L - .35, .36, .3, .3, chr); box(o, k * .98, 1.05, L - .18, .26, .2, .06, lamp, 1, 1, true); box(o, k * 1.12, .9, .12, .17, 2.9, .17, chr); } }
+  else { box(o, 0, .95, L - .04, w * .7, .75, .08, dark); for (let k = 0; k < 4; k++) box(o, 0, 1.02 + k * .18, L + .01, w * .62, .06, .04, chr); for (const k of [-1, 1]) { box(o, k * .98, .6, L - .02, .42, .2, .1, lamp, 1, 1, true); box(o, k * w * .47, .62, 2, .1, .5, 1.3, dark); } }
+  box(o, 0, .36, L - .08, w * .98, .32, .3, s.nose ? chr : dark); return o;
+}
+function trailerMeshes() { // نقطة الأصل عند الوصل على مستوى الأرض، والصندوق يمتد خلفها
+  const dark = [.1,.1,.12], red = [1,.1,.08], base = o => { for (const k of [-1, 1]) { box(o, k * .5, .95, -4.6, .16, .28, 11, dark); box(o, k * .8, .25, -1.9, .14, .8, .14, [.45,.45,.48]); box(o, k * 1.05, 1.1, -7.6, .5, .05, 3.7, dark); box(o, k * .95, .78, -10.18, .34, .14, .06, red, 1, 1, true); box(o, k * 1.24, 1.12, -5.5, .03, .07, .3, [1,.6,.1], 1, 1, true); } box(o, 0, .55, -10.1, 2.2, .14, .12, [.8,.8,.82]); };
+  let o = []; base(o); const c = [.1,.42,.55], c2 = [.08,.35,.47]; box(o, 0, 1.22, -4.6, 2.5, 2.65, 11.2, c); for (let k = 0; k < 19; k++) for (const s of [-1, 1]) box(o, s * 1.255, 1.35, .55 - k * .575, .05, 2.4, .26, c2); for (const s of [-1, 1]) { box(o, s * .62, 1.35, -10.22, 1.12, 2.4, .05, c2); for (const k of [.3, .9]) box(o, s * k, 1.3, -10.27, .05, 2.5, .05, [.75,.75,.78]); box(o, s * 1.29, 2.3, -4.6, .02, .5, 4.4, [.95,.95,.95]); } buffer("trl0", o);
+  o = []; base(o); const n = 14, R = 1.12, Y = 2.42, P = (r, a, z) => [cos(a) * r * 1.1, Y + sin(a) * r, z], st = [.8,.82,.85]; // الصهريج: أسطوانة أفقية
+  for (let k = 0; k < n; k++) { const a = k/n*2*PI, b = (k+1)/n*2*PI, m = (a+b)/2, N = [cos(m), sin(m), 0], q = (z0, z1, r, c) => quad(o, P(r,a,z0), P(r,b,z0), P(r,b,z1), P(r,a,z1), c, N); q(.7, -9.9, R, abs(sin(m)) < .25 ? [.85,.2,.12] : st); for (const z of [.5, -2.9, -6.3, -9.6]) q(z, z - .14, R * 1.035, [.5,.52,.56]); tri(o, P(0,0,1), P(R,a,.7), P(R,b,.7), st, [0,0,1]); tri(o, P(0,0,-10.15), P(R,a,-9.9), P(R,b,-9.9), st, [0,0,-1]); }
+  box(o, 0, Y + R, -4.6, .5, .06, 9, dark); for (const z of [-1.5, -4.6, -7.7]) lathe(o, 0, z, [[.32, Y + R], [.32, Y + R + .2], [0, Y + R + .24]], [.6,.62,.65], 8); for (const z of [-.3, -3, -6, -8.8]) box(o, 0, 1.2, z, 1.7, .5, .2, dark); buffer("trl1", o);
 }
 function carMesh(s, c, cop) {
+  if (s.tr) return truckMesh(s, c);
   const o = [], dark = [.08,.08,.11], glass = [.14,.2,.3], top = s.y + s.bh, L = s.len / 2, w = s.w;
   box(o, 0, s.y, 0, w, s.bh * .72, s.len, c, .98, .98); box(o, 0, s.y + s.bh * .72, 0, w * .97, s.bh * .28, s.len * .97, c, .92, .93); box(o, 0, s.y - .13, 0, w * 1.03, .17, s.len * .68, dark);
   box(o, 0, top, s.cz, w * .9, s.ch, s.cl, glass, .8, s.tz); box(o, 0, top + s.ch, s.cz, w * .72, .06, s.cl * s.tz, cop ? [.1,.1,.12] : c); if (s.awd && !cop) { box(o, 0, top + s.ch + .12, s.cz + s.cl * .25, 1.35, .15, .13, dark); for (const k of [-.55, -.18, .18, .55]) box(o, k, top + s.ch + .14, s.cz + s.cl * .25 + .07, .24, .11, .04, [.95,.95,.88], 1, 1, true); }
@@ -723,7 +744,7 @@ if (gl) {
     const b = [], w = [.95,.95,.95], d = [.85,.12,.12]; box(b, 0, -.35, -.8, 1.9, 1.1, 5, w, 1.35, 1.02); face(b, [[-.95,-.35,1.7],[.95,-.35,1.7],[0,.1,3.6]], [0,0,0], w); face(b, [[-1.28,.75,1.7],[1.28,.75,1.7],[0,.95,4.4]], [0,-1,0], d); for (const s of [-1, 1]) { face(b, [[s*.95,-.35,1.7],[s*1.28,.75,1.7],[0,.95,4.4],[0,.1,3.6]], [0,0,0], w); box(b, s * 1.24, .5, -.8, .14, .3, 5, d); } box(b, 0, .76, -.8, 2.2, .05, 4.6, [.45,.3,.2]); box(b, 0, .8, .9, 1.9, .65, .5, [.2,.35,.5], .85, .3); for (const s of [-.5, .5]) box(b, s, .8, -.6, .6, .7, .7, [.12,.12,.15], 1, .7); box(b, 0, .3, -3.6, .8, 1.2, .6, [.1,.1,.12], .8, .8); buffer("boat", b);
     const h = []; for (let k = 0; k < 12; k++) { const a = k/12*2*PI, e = (k+1)/12*2*PI, C = k % 2 ? [1,.45,.1] : [.96,.96,.94], P = (R, Y, t) => [cos(t)*R, Y, sin(t)*R]; face(h, [P(4.6,7,a),P(4.6,7,e),P(3.4,8.8,e),P(3.4,8.8,a)], [0,6,0], C); face(h, [P(3.4,8.8,a),P(3.4,8.8,e),[0,9.8,0]], [0,6,0], C); if (k % 3 === 0) face(h, [P(.7,1.4,a),P(.78,1.4,a+.1),P(4.6,7,a+.02),P(4.6,7,a)], [0,0,0], [.2,.2,.22]); } buffer("chute", h); } buffer("cone", coneMesh); buffer("marks", MARKS * 240, gl.DYNAMIC_DRAW);
   const gm = []; dallah(gm, 0, 0, 0, .16); buffer("gold", gm); const full = []; tri(full, [-1,-1,0], [3,-1,0], [-1,3,0], [1,1,1], GLOW); buffer("sky", full);
-  [[.92,.92,.9],[.7,.72,.75],[.15,.2,.35],[.55,.1,.12],[.85,.6,.2],[.2,.22,.24]].forEach((c, i) => buffer("t" + i, bake(CARS[i % 3], c))); buffer("cop", bake(CARS[0], [.94,.94,.96], true));
+  [[.92,.92,.9],[.7,.72,.75],[.15,.2,.35],[.55,.1,.12],[.85,.6,.2],[.2,.22,.24]].forEach((c, i) => buffer("t" + i, bake(CARS[i % 3], c))); trailerMeshes(); buffer("cop", bake(CARS[0], [.94,.94,.96], true));
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); for (let i = 0; i < 3; i++) gl.enableVertexAttribArray(i);
 }
 const f32 = new Float32Array(16);
@@ -760,7 +781,8 @@ const car = { x: -100, z: -140, y: 0, vx: 0, vz: 0, vy: 0, a: 0, yaw: 0, st: 0, 
 let tyres, fixT = 0, hotWarn = 0; const newTyres = () => { tyres = [0,1,2,3].map(() => ({ heat: 0, wear: 0, flat: false, j: 0 })); }; newTyres();
 const wheelAt = i => { const S = ME, x = (i % 2 ? -1 : 1) * S.w * .46, z = (i < 2 ? 1 : -1) * S.len * .31; return [car.x + cos(car.a) * x + sin(car.a) * z, car.z - sin(car.a) * x + cos(car.a) * z]; };
 const cones = []; { const add = (x, z) => cones.push({ x, z, y: 0, hx: x, hz: z, vx: 0, vy: 0, vz: 0, rx: 0, rz: 0, t: 0 }); for (let i = 0; i < 8; i++) { add(-385 + i * 10, 215 + (i % 2) * 8); add(110 + i * 9, -150); add(60 + i * 12, -690); add(-50 + cos(i*PI/4)*25, -50 + sin(i*PI/4)*25); add(545 + (i % 2) * 5, 95 + i * 10); } }
-function dress() { build(); if (gl) buffer("me", carMesh(ME, PAINT[save.paint][1])); } dress();
+let trl = null; // مقطورة سيارتك
+function dress() { build(); if (!ME.tr) trl = null; if (gl) buffer("me", carMesh(ME, PAINT[save.paint][1])); } dress();
 let toastT = 0; function toast(s, c = "#fff", t = 1.5) { $("toast").textContent = s; $("toast").style.color = c; $("toast").style.opacity = 1; toastT = t; }
 function pay(n) { save.money += round(n); store(); }
 
@@ -823,6 +845,37 @@ function pushOut(o, R, hit) {
     const nx = nu * C + nv * D, nz = -nu * D + nv * C; o.x += nx * k; o.z += nz * k; hit?.(nx, nz); }
 }
 
+/* ---------- القاطرات: رأس ومقطورة ----------
+   المقطورة معلقة بنقطة الوصل خلف الرأس، وعجلاتها تتبعها بدون انزلاق جانبي. لذلك تقص الزاوية عند اللف، وتنثني عند الرجوع.
+   T: a الاتجاه، x/z مكان العجلات، y ارتفاعها. tr في مواصفات السيارة: h مكان الوصل، D من الوصل إلى العجلات، f/r أمام الصندوق وخلفه، w نصف العرض */
+const JACK = 1.25, axles = S => [[.31 * S.len, 0], [-.31 * S.len, 2], ...(S.tr ? [[-.31 * S.len + 1.12, 2]] : [])];
+const hitch = (o, S) => [o.x + sin(o.a) * S.tr.h, o.z + cos(o.a) * S.tr.h];
+function trailStep(T, o, S, dt) { // تعيد حالة المقطورة بعد حركة الرأس
+  const [hx, hz] = hitch(o, S), D = S.tr.D; if (!T || hypot(hx - T.hx, hz - T.hz) > 12) T = { a: o.a, x: hx - sin(o.a) * D, z: hz - cos(o.a) * D, y: o.y || 0, vy: 0, spin: 0, roll: 0, jack: false };
+  const ox = T.x, oz = T.z; T.a = Math.atan2(hx - T.x, hz - T.z); const da = wrap(T.a - o.a); T.jack = abs(da) > JACK; if (T.jack) T.a = o.a + Math.sign(da) * JACK;
+  Object.assign(T, { hx, hz, hy: o.y || 0, x: hx - sin(T.a) * D, z: hz - cos(T.a) * D }); T.spin += ((T.x - ox) * sin(T.a) + (T.z - oz) * cos(T.a)) / .52;
+  let g = ground(T.x, T.z); if (g < -3) g = T.hy; const y0 = T.y; T.vy -= 21 * dt; T.y += T.vy * dt; if (T.y <= g) { T.vy = dt ? clamp((g - y0) / dt, -20, 10) : 0; T.y = g; } T.y = o.chute ? T.hy : clamp(T.y, T.hy - 4, T.hy + 4); if (o.chute) T.vy = 0;
+  const R = T.y - g > .3 ? 0 : Math.atan((ground(T.x + cos(T.a), T.z - sin(T.a)) - ground(T.x - cos(T.a), T.z + sin(T.a))) / 2); T.roll += (clamp(R, -.5, .5) - T.roll) * min(1, dt * 8); return T;
+}
+function trailHit(T, S, x, z, r) { // تداخل دائرة مع صندوق المقطورة: يعيد اتجاه الدفع وعمقه
+  const dx = x - T.hx, dz = z - T.hz, u = dx * sin(T.a) + dz * cos(T.a), v = dx * cos(T.a) - dz * sin(T.a), k = S.tr, side = k.w + r - abs(v), end = u > 0 ? k.f + r - u : u + k.r + r; if (side <= 0 || end <= 0) return null;
+  const s = Math.sign(v) || 1; if (side < end || u > 0) return [cos(T.a) * s, -sin(T.a) * s, side]; return [-sin(T.a), -cos(T.a), end];
+}
+function myTrailer(dt) {
+  const c = car, S = ME; if (!S.tr) { trl = null; return; } const T = trl = trailStep(trl, c, S, dt);
+  if (T.jack && c.vf < -.5) { c.vx *= exp(-6 * dt); c.vz *= exp(-6 * dt); if (hintT <= 0) { hintT = 6; toast("المقطورة انثنت! تقدّم للأمام حتى تعتدل", "#ffb03a", 2); } } hintT -= dt;
+  for (const t of [3.4, 6.6, S.tr.r - 1.2]) { // الجدران والأعمدة
+    const o = { x: T.hx - sin(T.a) * t, z: T.hz - cos(T.a) * t, y: T.y }, x0 = o.x, z0 = o.z; pushOut(o, S.tr.w); const dx = o.x - x0, dz = o.z - z0; if (!dx && !dz) continue;
+    const lat = dx * cos(T.a) - dz * sin(T.a), lon = dx * sin(T.a) + dz * cos(T.a), turn = clamp(-lat / t, -.12, .12), stuck = abs(wrap(T.a + turn - c.a)) > JACK, d = hypot(dx, dz);
+    if (stuck) { c.x += dx; c.z += dz; } else { T.a += turn; c.x += sin(T.a) * lon; c.z += cos(T.a) * lon; }
+    const nx = dx / d, nz = dz / d, v = c.vx * nx + c.vz * nz; if (v < 0 && (stuck || abs(lon) > abs(lat))) { c.vx -= nx * v; c.vz -= nz * v; crash(nx, nz, -v); } else { c.vx *= exp(-1.5 * dt); c.vz *= exp(-1.5 * dt); }
+    const [hx, hz] = hitch(c, S); Object.assign(T, { hx, hz, x: hx - sin(T.a) * S.tr.D, z: hz - cos(T.a) * S.tr.D });
+  }
+  if (c.y < 1.6 + T.y) for (const t of traffic) { const k = trailHit(T, S, t.x, t.z, 1); if (!k) continue; t.x += k[0] * k[2]; t.z += k[1] * k[2]; if (c.sp > 4 && t.hurt <= 0) Object.assign(t, { hurt: 3, vx: k[0] * 6 + c.vx * .4, vz: k[1] * 6 + c.vz * .4, w: rand(-2, 2) }); }
+}
+const trailMat = (T, S) => mul(mul(move(T.hx, T.hy, T.hz), rotY(T.a)), mul(rotX(-Math.atan((T.hy - T.y) / S.tr.D)), rotZ(T.roll)));
+function drawTrailer(T, S) { const b = trailMat(T, S); render(S.tr.m, b); for (const z of [-1.2, 0, 1.2]) for (const x of [-1, 1]) render("wheel", mul(b, mul(move(x * 1.02, .52, z - S.tr.D), mul(rotX(T.spin), mul(scale(1.4), [1.5,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]))))); }
+
 /* ---------- قيادة اللاعب ---------- */
 let near = 99;
 const ta = { x: 0, y: 0, g: 1, b: 1 }, steer = () => ta.x || down("ArrowRight", "KeyD") - down("ArrowLeft", "KeyA"); // قيم اللمس التدريجية؛ على الكيبورد تبقى 1
@@ -836,10 +889,10 @@ function crash(nx, nz, force) {
 }
 function bounce(nx, nz) { const d = car.vx * nx + car.vz * nz; if (d < 0) { car.vx -= nx * d * 1.35; car.vz -= nz * d * 1.35; crash(nx, nz, -d); } }
 function ram(o, heavy) { // تصادم مع سيارة أخرى
-  const dx = car.x - o.x, dz = car.z - o.z, d = hypot(dx, dz) || .01; if (d > 2.7 || car.y > 1.6) return 0;
+  const R = ME.tr ? 3.4 : 2.7, M = ME.tr ? .2 : .6, dx = car.x - o.x, dz = car.z - o.z, d = hypot(dx, dz) || .01; if (d > R || car.y > 1.6) return 0;
   const nx = dx / d, nz = dz / d, ox = o.hurt > 0 ? o.vx : sin(o.a) * o.v, oz = o.hurt > 0 ? o.vz : cos(o.a) * o.v, rel = (car.vx - ox) * nx + (car.vz - oz) * nz;
-  car.x += nx * (2.7 - d) * .5; car.z += nz * (2.7 - d) * .5; o.x -= nx * (2.7 - d) * .5; o.z -= nz * (2.7 - d) * .5; if (rel >= 0) return 0;
-  car.vx -= nx * rel * .6; car.vz -= nz * rel * .6; if (rel < -4) { o.hurt = heavy ? .5 : 4; o.vx = ox + nx * rel * .9; o.vz = oz + nz * rel * .9; o.w = rand(-4, 4); } crash(nx, nz, -rel); return -rel;
+  car.x += nx * (R - d) * .5; car.z += nz * (R - d) * .5; o.x -= nx * (R - d) * .5; o.z -= nz * (R - d) * .5; if (rel >= 0) return 0;
+  car.vx -= nx * rel * M; car.vz -= nz * rel * M; if (rel < -4) { o.hurt = heavy ? .5 : 4; o.vx = ox + nx * rel * (ME.tr ? 1.3 : .9); o.vz = oz + nz * rel * (ME.tr ? 1.3 : .9); o.w = rand(-4, 4); } crash(nx, nz, -rel); return -rel;
 }
 function bank() {
   const v = round(pend * mult); if (zone) zoneScore += v;
@@ -861,7 +914,7 @@ function drive(dt) {
   c.st += (steer() - c.st) * min(1, dt * 8);
   const slip = sp > 1 ? Math.atan2(abs(vl), abs(vf)) : 0; c.slip = slip; c.sand = !paved(c.x, c.z); c.ice = c.z > 1300 && onSeg(c.x, c.z, "ice") && !onSeg(c.x, c.z, "road"); const sn = snowAt(c.z);
   if (!c.air) {
-    let yaw = -c.st * 2.6 * min(1, sp / 8) * (vf < -.5 ? -1 : 1) * (hand ? 1.35 : 1) * (drv.lock ? .6 : 1) * (1 - .35 * min(1, sp / 55)) * M.y; if (slip > .95 && c.st * vl < 0) yaw *= .3;
+    let yaw = -c.st * 2.6 * min(1, sp / 8) * (vf < -.5 ? -1 : 1) * (hand ? 1.35 : 1) * (S.tr ? S.turn / (1 + sp / 14) : 1) * (drv.lock ? .6 : 1) * (1 - .35 * min(1, sp / 55)) * M.y; if (slip > .95 && c.st * vl < 0) yaw *= .3;
     if (sp > 3) yaw += tyres.reduce((s, t, i) => s + (t.flat ? (i % 2 ? -1 : 1) * (i < 2 ? .3 : .16) : 0), 0) * min(1, sp / 15); // السيارة تسحب نحو الكفر المنفجر
     c.yaw += (yaw - c.yaw) * min(1, dt * 7);
     const flats = tyres.filter(t => t.flat).length, f = (c.sand ? S.sand * (drv.m ? 1.08 : 1) * (drv.soft ? 1.1 : 1) : [1, .8, .7][drv.soft]) * (1 - .14 * flats), hill = (c.x < -690 && abs(c.z) < 620) || (c.z < -1160 && forestH(c.x, c.z) > .2), top = drv.m === 2 ? 13 : S.top * (1 + up.e * .05) * f * (c.boost ? 1.32 : 1); sandy = inDunes(c.x, c.z) && c.sand; let acc = 0; if (drv.lock && sp > 15) { drv.lock = false; toast("انفصل الدفلوك مع السرعة", "#ffb03a"); }
@@ -888,7 +941,8 @@ function drive(dt) {
   for (const k of ["x", "z"]) if (c[k] < (k === "x" ? -1745 : -2640) || (k === "z" && c[k] > 2640)) { c[k] = clamp(c[k], k === "x" ? -1745 : -2640, k === "x" ? 9e9 : 2640); c["v" + k] *= -.4; if (edgeT <= 0) { toast("هنا نهاية الخريطة", "#fff"); edgeT = 3; } }
   if (c.x > 540) { const e = abs(c.z - BZ) - BW + 1.3; if (e > 0 && e < 2 && c.x > 540 && c.x < 1985 && c.y > deck(c.x, BZ) - 1 && c.y < deck(c.x, BZ) + .9) { const k = Math.sign(c.z - BZ); c.z -= k * e; bounce(0, -k); } } // حاجز الجسر
   if (c.y < -1.6) { for (let i = 0; i < 40; i++) puff(c.x + rand(-2, 2), -1, c.z + rand(-2, 2), rand(-5, 5), rand(4, 13), rand(-5, 5), [.8,.92,1], .19, rand(.6, 1.2)); hiss(.8, .6, 900); if (chase) endChase(false, "غرقت سيارتك!"); else toast("السمك يسلّم عليك! 🐟", "#7fd6ff", 2); respawn(); }
-  near = 99; pushOut(c, 1.25, bounce);
+  near = 99; pushOut(c, S.tr ? 1.35 : 1.25, bounce);
+  if (S.tr) { const q = { x: c.x + sin(c.a) * 1.9, z: c.z + cos(c.a) * 1.9, y: c.y }, x = q.x, z = q.z; pushOut(q, 1.35, bounce); c.x += q.x - x; c.z += q.z - z; } // مقدمة القاطرة
 }
 function land_() {
   if (car.chute) { car.chute = false; air = null; pay(250); toast("هبوط بالمظلة! 🪂 +250 ريال", "#ffd84a", 2); return; }
@@ -924,7 +978,7 @@ function sandStep(vf, vl, dir, force, top, dt) {
   c.sink = clamp(c.sink, 0, 1); c.ws = spin * 16; c.spin += Math.sign(want) * spin * 24 * dt; if (v < .5 && spin > .2) c.hv += rand(-1, 1) * 9 * dt;
   if (spin > .15 && Math.random() < dt * 46) for (const i of drv.m ? [0, 1, 2, 3] : [2, 3]) { const [x, z] = wheelAt(i), q = Math.sign(want); puff(x, c.y + .15, z, -fx * q * rand(3, 8) + rand(-1, 1), rand(2, 5.5), -fz * q * rand(3, 8) + rand(-1, 1), [.86,.6,.36], rand(.09, .16), rand(.4, .8)); if (Math.random() < .3) puff(x, c.y + .3, z, -fx * q * 3, 1.2, -fz * q * 3, [.88,.66,.44], .4, .9); }
   // الانقلاب: ميلان جانبي مع لف باتجاه الصعود
-  const load = gs - clamp(c.yaw * vf / 21, -.5, .5); if (abs(load) > .95 - .035 * ME.lift + .045 * ME.sk && c.sp > 4) { if ((tipT += dt) > .34) { c.flip = { s: load > 0 ? -1 : 1, t: 0, end: c.sp > 10 ? PI : PI / 2 }; tipT = 0; if (pend) { pend = 0; mult = 1; } winch = null; toast("انقلبت السيارة! اضغط R لتعديلها", "#ff6a5a", 3); hiss(.5, .7, 500); cam.shake = .7; } } else tipT = max(0, tipT - dt);
+  const load = gs - clamp(c.yaw * vf / 21, -.5, .5); if (abs(load) > .95 - .035 * ME.lift + .045 * ME.sk && c.sp > 4 && !ME.tr) { if ((tipT += dt) > .34) { c.flip = { s: load > 0 ? -1 : 1, t: 0, end: c.sp > 10 ? PI : PI / 2 }; tipT = 0; if (pend) { pend = 0; mult = 1; } winch = null; toast("انقلبت السيارة! اضغط R لتعديلها", "#ff6a5a", 3); hiss(.5, .7, 500); cam.shake = .7; } } else tipT = max(0, tipT - dt);
   return [vf, vl];
 }
 function flipStep(dt) { const c = car, k = exp(-2.2 * dt); c.flip.t += dt; c.boost = c.drift = c.air = false; air = null; c.ws = 0; c.vx *= k; c.vz *= k; c.yaw = 0; c.vf = 0; c.sp = hypot(c.vx, c.vz); const x = c.x + c.vx * dt, z = c.z + c.vz * dt; if (inDunes(x, z)) { c.x = x; c.z = z; } c.y = ground(c.x, c.z); c.vy = 0; if (c.sp > 2 && Math.random() < dt * 30) puff(c.x + rand(-1, 1), c.y + .4, c.z + rand(-1, 1), rand(-2, 2), 1.5, rand(-2, 2), [.88,.66,.44], .6, 1); }
@@ -1107,7 +1161,7 @@ function setConvoy(n, quiet) {
   const cars = n === 2 ? 8 : 4; for (let i = 0; i < cars; i++) convoy.push({ m: "esc", gap: 13 + i * 9.5, lat: 0 }); for (let i = 0; i < n; i++) for (const k of [-1, 1]) convoy.push({ m: "bike", gap: 7.5 + i * 28, lat: k * 3.1 });
   resetPath(); party = 2.6; if (!quiet) { toast(n === 2 ? "👑 الموكب الملكي في خدمتك!" : "🚘 الموكب وراك يا طويل العمر!", "#ffd84a", 2.5); honk(); }
 }
-function honk() { if (honkT > 0) return; honkT = .9; [392, 494].forEach(f => tone(f, .45, .14, f, 0, "sawtooth")); if (convoy.length) for (let k = 0; k < 4; k++) [349, 440].forEach(f => tone(f + k * 6, .16, .08, f, .5 + k * .17, "sawtooth")); }
+function honk() { if (honkT > 0) return; honkT = .9; (ME.tr ? [147, 185] : [392, 494]).forEach(f => tone(f, .45, .14, f, 0, "sawtooth")); if (convoy.length) for (let k = 0; k < 4; k++) [349, 440].forEach(f => tone(f + k * 6, .16, .08, f, .5 + k * .17, "sawtooth")); }
 function addPath() {
   const c = car, l = path[path.length - 1]; if (!l) return resetPath(); const d = hypot(c.x - l.x, c.z - l.z); if (d > 18) return resetPath(); if (d < 1 || (c.vf < -.5 && ride !== "foot")) return;
   for (let i = path.length - 14; i >= 0; i--) if (hypot(path[i].x - c.x, path[i].z - c.z) < 3) { path.length = i + 1; break; } // نحذف الحلقات (مثل التفحيط الدائري) حتى لا يكررها الموكب
@@ -1120,12 +1174,12 @@ function follow(m, gap, dt) {
 function convoyStep(dt) {
   honkT -= dt; if (party > 0) { party -= dt; if (Math.random() < dt * 5) { const a = car.a + rand(-1, 1), R = rand(25, 45), X = car.x + sin(a) * R, Z = car.z + cos(a) * R, Y = car.y + rand(16, 28), c = [[1,.8,.25],[1,.3,.35],[.4,.8,1],[.5,1,.5],[.9,.5,1]][floor(rand(0, 5))]; for (let k = 0; k < 40; k++) { const t = rand(0, 7), p = rand(-1.5, 1.5), v = rand(9, 13); puff(X, Y, Z, cos(t) * cos(p) * v, sin(p) * v + 3, sin(t) * cos(p) * v, c, .19, rand(.8, 1.5)); } hiss(.5, .35, 1500); } }
   if (!save.convoy || ride === "plane" || ride === "boat" || car.chute) return; if (convoy.length === 0) setConvoy(save.convoy, true);
-  addPath(); const f = ride === "foot" ? 1 : 1 + min(1.1, car.sp / 55), add = ride === "foot" ? 7 : 0; if (ride === "foot") follow(parked, 9.5, dt);
+  addPath(); const f = ride === "foot" ? 1 : 1 + min(1.1, car.sp / 55), add = (ride === "foot" ? 7 : 0) + (ME.tr ? 10 : 0); if (ride === "foot") follow(parked, 9.5, dt);
   for (const m of convoy) { follow(m, m.gap * f + add, dt); pushOut(m, .95); if (!ride) { const dx = m.x - car.x, dz = m.z - car.z, d = hypot(dx, dz) || .1; if (d < 2.8 && car.y < 1.5) { m.x += dx / d * (2.8 - d); m.z += dz / d * (2.8 - d); } } for (const t of traffic) if (t.hurt <= 0 && hypot(t.x - m.x, t.z - m.z) < 3 && m.v > 3) Object.assign(t, { hurt: 3, vx: cos(m.a) * 5, vz: -sin(m.a) * 5, w: 1 }); }
 }
 function getOut() {
   const c = car; if (ride || chase || fixT > 0 || c.flip || digT > 0) return; run = null; winch = null; if (c.sp > 4 || c.air) { toast("أوقف السيارة أولًا ثم انزل"); return; } if (pend) bank(); if (zone) { if (zoneScore > 300) result(zone, zoneScore); zone = null; zoneScore = 0; }
-  parked = { x: c.x, z: c.z, a: c.a, s: endS(), v: 0, lat: 0 }; ride = "foot"; course = null; let x = c.x + sin(c.a) * 4.2, z = c.z + cos(c.a) * 4.2; if (!free(x, z, .6)) { x = c.x + cos(c.a) * 2; z = c.z - sin(c.a) * 2; }
+  parked = { x: c.x, z: c.z, a: c.a, s: endS(), v: 0, lat: 0 }; ride = "foot"; course = null; let x = c.x + sin(c.a) * 4.2, z = c.z + cos(c.a) * 4.2; if (ME.tr) for (const k of [-3.2, 3.2]) { x = c.x + cos(c.a) * k + sin(c.a) * 2; z = c.z - sin(c.a) * k + cos(c.a) * 2; if (free(x, z, .6)) break; } else if (!free(x, z, .6)) { x = c.x + cos(c.a) * 2; z = c.z - sin(c.a) * 2; }
   Object.assign(c, { x, z, y: ground(x, z), vx: 0, vz: 0, vy: 0, v: 0, sp: 0, vf: 0, yaw: 0, ph: 0, drift: false, air: false, last: null, boost: false }); carpet = { x, z, a: c.a };
   people = save.convoy ? FORM.map(([m, u, v], i) => { const t = [parked.x + cos(c.a) * (i % 2 ? 1.8 : -1.8), parked.z - sin(c.a) * (i % 2 ? 1.8 : -1.8)]; return { m, u, v, x: t[0] - sin(c.a) * i * .5, z: t[1] - cos(c.a) * i * .5, a: c.a, sp: 0, ph: i }; }) : [];
   if (save.convoy) party = max(party, 1.6); toast(save.convoy ? "تفضّل طال عمرك 🕴️" : "تمشّى براحتك. V يستدعي الموكب", "#ffd84a", 2); touchLabels();
@@ -1133,7 +1187,7 @@ function getOut() {
 function getIn() { const p = parked; if (hypot(car.x - p.x, car.z - p.z) > 16) { toast("اقترب من سيارتك أو اضغط R"); return; } ride = null; carpet = null; people = []; if (save.convoy && p.s !== undefined) { while (path.length > 2 && endS() > p.s) path.pop(); } Object.assign(car, { x: p.x, z: p.z, a: p.a, y: ground(p.x, p.z), vx: 0, vz: 0, vy: 0, v: 0, sp: 0, vf: 0, yaw: 0, air: false, last: null }); air = null; touchLabels(); }
 function footStep(dt) {
   const c = car, run = down("ShiftLeft", "ShiftRight"), go = ta.y > .15 ? ta.y : ta.y < -.4 ? -.6 : down("ArrowUp", "KeyW") ? 1 : down("ArrowDown", "KeyS") ? -.6 : 0; c.st += (steer() - c.st) * min(1, dt * 9); c.a -= c.st * 2.5 * dt; c.v += (go * (run ? 6 : 2.3) - c.v) * min(1, dt * 8);
-  const ox = c.x, oz = c.z; c.vx = sin(c.a) * c.v; c.vz = cos(c.a) * c.v; c.x += c.vx * dt; c.z += c.vz * dt; pushOut(c, .4); for (const o of [parked, ...convoy, ...traffic]) { const dx = c.x - o.x, dz = c.z - o.z, u = dx * sin(o.a) + dz * cos(o.a), w = dx * cos(o.a) - dz * sin(o.a); if (abs(u) < 2.9 && abs(w) < 1.4) { const k = (Math.sign(w) || 1) * (1.4 - abs(w)); c.x += cos(o.a) * k; c.z -= sin(o.a) * k; } }
+  const ox = c.x, oz = c.z; c.vx = sin(c.a) * c.v; c.vz = cos(c.a) * c.v; c.x += c.vx * dt; c.z += c.vz * dt; pushOut(c, .4); for (const o of [parked, ...(ME.tr && trl ? [{ x: trl.hx - sin(trl.a) * 4.65, z: trl.hz - cos(trl.a) * 4.65, a: trl.a, hl: 6 }] : []), ...convoy, ...traffic]) { const dx = c.x - o.x, dz = c.z - o.z, u = dx * sin(o.a) + dz * cos(o.a), w = dx * cos(o.a) - dz * sin(o.a); const hw = o.hl || o === parked && ME.tr ? 1.65 : 1.4; if (abs(u) < (o.hl || (o === parked && ME.tr ? 3.5 : 2.9)) && abs(w) < hw) { const k = (Math.sign(w) || 1) * (hw - abs(w)); c.x += cos(o.a) * k; c.z -= sin(o.a) * k; } }
   let g = ground(c.x, c.z); if (g < -3 || g - c.y > .6 || c.x < -1740 || abs(c.z) > 2640) { c.x = ox; c.z = oz; g = ground(ox, oz); }
   if (c.y <= g + .02 && down("Space")) c.vy = 5; c.vy -= 15 * dt; c.y += c.vy * dt; if (c.y <= g || c.y - g < .25 && c.vy <= 0) { c.y = g; c.vy = 0; } c.air = false; c.sp = abs(c.v); c.vf = max(.1, c.v); c.ph += c.v * dt * 3.1; c.bank = c.rp = 0;
   for (const p of people) {
@@ -1191,7 +1245,7 @@ function play(dt) {
   if (c.boost) for (const s of [-.5, .5]) puff(c.x - sin(c.a) * S.len * .55 + cos(c.a) * s, c.y + .35, c.z - cos(c.a) * S.len * .55 - sin(c.a) * s, c.vx * .7, 0, c.vz * .7, [.3,.8,1], .22, .14);
   if (c.drift) { driftT += dt; grace = 1.1; mult = min(8, 1 + floor(driftT / 2)); pend += c.sp * c.slip * 9 * dt; nitro = min(100, nitro + 14 * dt); nearT -= dt; if (near < 1.6 && near > 0 && c.sp > 12 && nearT <= 0) { nearT = 1.5; pend += 250; toast("على الشعرة! +250", "#5dffb0"); tone(1200, .12, .15, 1700); } }
   else { nitro = min(100, nitro + (2 + save.up.n) * dt); if (pend > 0 && !c.air && (grace -= dt) <= 0) bank(); }
-  tyreStep(dt); digStep(dt); runStep(dt); for (const t of traffic) ram(t);
+  myTrailer(dt); tyreStep(dt); digStep(dt); runStep(dt); for (const t of traffic) ram(t);
   if (sandy) for (let k = 0; k < 3; k++) if (Math.random() < dt * 24) { const x = c.x + rand(-70, 70), z = c.z + rand(-70, 70), h = duneH(x, z); if (h > 4 && h - duneH(x - 7, z) > 2.2 && h > duneH(x + 5, z)) puff(x, h + .3, z, -rand(5, 9), .7, rand(-1, 1), [.9,.7,.48], rand(.5, 1.1), rand(1, 2)); } // الريح تسفي الرمل من الحافة
   for (const k of cones) {
     if (!k.t && hypot(k.x - c.x, k.z - c.z) < 1.5 && c.sp > 2 && c.y < 1) { Object.assign(k, { t: 20, vx: c.vx * 1.1 + rand(-3, 3), vz: c.vz * 1.1 + rand(-3, 3), vy: rand(4, 8) }); pay(5); tone(300, .1, .2, 150, 0, "square"); }
@@ -1225,9 +1279,9 @@ function resize() { const d = min(Gq().cap, devicePixelRatio || 1) * (PHONE && !
 function beam(q, x, z, r, h, c, n = 16, a0 = .5) { for (let k = 0; k < n; k++) { const a = k/n*2*PI, b = (k+1)/n*2*PI, dk = deck(x, z), p = (g, y) => { const X = x + cos(g)*r, Z = z + sin(g)*r; return [X, (dk ?? max(0, dune(X, Z))) + y, Z]; }, lo = [...c, a0], hi = [...c, 0], A = p(a,.05), B = p(b,.05), C = p(b,h), D = p(a,h); for (const [v, w] of [[A,lo],[B,lo],[C,hi],[A,lo],[C,hi],[D,hi]]) q.push(...v, 0, 0, 0, ...w); } }
 let hudN = 0; const gqHud = () => Gq().fog === 1 ? 5 : 3; const SEEN = { du: [-1190, -795, 560, 260], home: [-560, 0, 1200, 900], ny: [2320, -130, 380, 880], mo: [-100, 1900, 780, 780], fr: [-660, -1880, 1090, 760] }; // لا نرسم المدن المختفية خلف الضباب
 function draw() {
-  const c = car, S = ME, gy = ground(c.x, c.z), menuCam = state === "menu", ca = menuCam ? clock * .15 : cam.a, want = ride === "foot" ? [8.6, 5, 15][cam.mode] : ride === "plane" ? [15, 11, 26][cam.mode] : ride ? [12, 9, 22][cam.mode] : [8.2, 5.6, 15][cam.mode] + (S.len > 4.8 ? .6 : 0) + (c.chute ? 9 : 0), high = ride === "foot" ? [4.1, 2.3, 9][cam.mode] : ride ? [4.5, 3, 11][cam.mode] : c.chute ? 6 : [3.3, 2.3, 9][cam.mode], j = () => rand(-1, 1) * cam.shake * .5;
-  let far = want; for (let t = 2; t <= want; t += .5) { const x = c.x - sin(ca) * t, z = c.z - cos(ca) * t; if (near8(x, z).b.some(b => b.h > high + c.y && inB(b, x, z, .4))) { far = max(2.5, t - .5); break; } } cam.far += (far - cam.far) * (far < cam.far ? .5 : .06);
-  const ex = c.x - sin(ca) * cam.far, ez = c.z - cos(ca) * cam.far, eye = [ex + j(), max(c.y + high, max(-1, ground(ex, ez)) + 1.2) + j(), ez + j()], at = [c.x + sin(ca) * 4, c.y + 1, c.z + cos(ca) * 4];
+  const c = car, S = ME, gy = ground(c.x, c.z), menuCam = state === "menu", ca = menuCam ? clock * .15 : cam.a, want = ride === "foot" ? [8.6, 5, 15][cam.mode] : ride === "plane" ? [15, 11, 26][cam.mode] : ride ? [12, 9, 22][cam.mode] : (S.tr ? [18, .6, 26] : [8.2, 5.6, 15])[cam.mode] + (S.len > 4.8 && !S.tr ? .6 : 0) + (c.chute ? 9 : 0), high = ride === "foot" ? [4.1, 2.3, 9][cam.mode] : ride ? [4.5, 3, 11][cam.mode] : S.tr ? [8.6, 4.5, 15][cam.mode] : c.chute ? 6 : [3.3, 2.3, 9][cam.mode], j = () => rand(-1, 1) * cam.shake * .5;
+  let far = want; for (let t = 2; t <= want; t += .5) { const x = c.x - sin(ca) * t, z = c.z - cos(ca) * t; if (near8(x, z).b.some(b => b.h > high + c.y && inB(b, x, z, .4)) || ride === "foot" && ME.tr && trl && trailHit(trl, ME, x, z, .5)) { far = max(2.5, t - .5); break; } } cam.far += (far - cam.far) * (far < cam.far ? .5 : .06);
+  const ex = c.x - sin(ca) * cam.far, ez = c.z - cos(ca) * cam.far, eye = [ex + j(), max(c.y + high, max(-1, ground(ex, ez)) + 1.2) + j(), ez + j()], at = [c.x + sin(ca) * 4, c.y + (S.tr && !ride && cam.mode === 1 ? 3.7 : 1), c.z + cos(ca) * 4];
   const Z = norm(eye.map((v, i) => v - at[i])), X = norm(cross(UP, Z)), Y = cross(Z, X), dot = a => -(a[0]*eye[0] + a[1]*eye[1] + a[2]*eye[2]), asp = cv.width / cv.height, t = Math.tan(cam.fov / 2) * (asp < 1 ? 1.25 : 1), n = .5, f = 3200;
   const V = [X[0],Y[0],Z[0],0, X[1],Y[1],Z[1],0, X[2],Y[2],Z[2],0, dot(X),dot(Y),dot(Z),1], P = [1/(t*asp),0,0,0, 0,1/t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0];
   if (gl) {
@@ -1235,10 +1289,10 @@ function draw() {
     gl.viewport(0, 0, cv.width, cv.height); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.disable(gl.BLEND);
     gl.useProgram(mainP.p); gl.uniformMatrix4fv(u.M, false, new Float32Array(mul(P, V))); gl.uniform3fv(u.E, eye); const hl = ride === "foot" ? parked : c; gl.uniform3f(u.K, hl.x + sin(hl.a) * 1.5, c.y, hl.z + cos(hl.a) * 1.5); gl.uniform3f(u.D, sin(hl.a), ride ? 0 : -Math.tan(c.pitch), cos(hl.a)); gl.uniform4fv(u.H, ride && ride !== "foot" ? LAMPS[1].h : LAMPS[save.lamp].h); gl.uniform3fv(u.L, l.L); gl.uniform3fv(u.A, l.A); gl.uniform3fv(u.B, l.B); gl.uniform3fv(u.F, l.F); gl.uniform4fv(u.Q, Q); gl.uniform1f(u.S, 0);
     const fl = c.flip ? c.flip.end * smooth(0, 1.1, c.flip.t) : 0, base = mul(mul(move(c.x, c.y - (ride ? 0 : c.sink * .34) + (fl ? 1.05 * sin(fl) + .95 * (1 - cos(fl)) : 0), c.z), rotY(c.a)), mul(rotX(c.pitch), rotZ(c.roll + (fl ? c.flip.s * fl : 0)))), wr = S.wr, fat = [S.ww,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1], seen = (o, d) => hypot(o.x - eye[0], o.z - eye[2]) < d;
-    const others2 = sh => { const rot = o => mul(move(o.x, o.y || 0, o.z), rotY(o.a || 0)); render("jet", mul(rot(jet), rotX(jet.p))); if (ride !== "plane") { render("plane", rot(PLANE)); render("prop", mul(rot(PLANE), move(0, 1.6, 4.2))); } if (!sh) { ships.forEach(s => render(s.m, mul(move(s.x, sin(clock * .5 + s.x) * .3, s.z), rotY(s.v < 0 ? PI : 0)))); if (ride !== "boat") render("boat", mul(move(BOAT.x, -1.2 + sin(clock * 1.7) * .12, BOAT.z), rotY(BOAT.a))); } if (ride) { const b = mul(move(parked.x, ground(parked.x, parked.z), parked.z), rotY(parked.a)); render("me", b); for (const x of [-1, 1]) for (const z of [-1, 1]) render("wheel", mul(b, mul(move(x * S.w * .46, .37 * wr, z * S.len * .31), mul(scale(wr), fat)))); } };
+    const others2 = sh => { const rot = o => mul(move(o.x, o.y || 0, o.z), rotY(o.a || 0)); render("jet", mul(rot(jet), rotX(jet.p))); if (ride !== "plane") { render("plane", rot(PLANE)); render("prop", mul(rot(PLANE), move(0, 1.6, 4.2))); } if (!sh) { ships.forEach(s => render(s.m, mul(move(s.x, sin(clock * .5 + s.x) * .3, s.z), rotY(s.v < 0 ? PI : 0)))); if (ride !== "boat") render("boat", mul(move(BOAT.x, -1.2 + sin(clock * 1.7) * .12, BOAT.z), rotY(BOAT.a))); } if (ride) { const b = mul(move(parked.x, ground(parked.x, parked.z), parked.z), rotY(parked.a)); render("me", b); for (const x of [-1, 1]) for (const [z] of axles(S)) render("wheel", mul(b, mul(move(x * S.w * .46, .37 * wr, z), mul(scale(wr), fat)))); if (S.tr) drawTrailer(trl ||= trailStep(null, { ...parked, y: ground(parked.x, parked.z) }, S, 0), S); } };
     const man = (o, kind, sp, ph, y) => { const guard = kind === "pGuard", b = mul(move(o.x, y + abs(sin(ph)) * min(.05, sp * .02), o.z), rotY(o.a)), w = sin(ph) * min(.65, sp * .24), H = guard ? .88 : .2; render(kind, b); for (const k of [-1, 1]) { render(guard ? "legB" : "legW", mul(b, mul(move(k * .1, H, guard ? 0 : k * w * .32), rotX(guard ? k * w : 0)))); render(guard || kind === "pMe" ? "armB" : "armW", mul(b, mul(move(k * (kind === "pMe" ? .32 : .28), 1.4, 0), mul(rotX(-k * w * .8), rotZ(k * .09))))); } };
     const crew = () => { if (ride === "foot") { man(c, "pMe", c.sp, c.ph, c.y); for (const p of people) man(p, p.m, p.sp, p.ph, ground(p.x, p.z)); } if (save.convoy) for (const m of convoy) { const F = 1.6, sl = Math.atan((ground(m.x + sin(m.a) * F, m.z + cos(m.a) * F) - ground(m.x - sin(m.a) * F, m.z - cos(m.a) * F)) / (2 * F)); render(m.m, mul(mul(move(m.x, ground(m.x, m.z), m.z), rotY(m.a)), rotX(-sl))); } };
-    const mine = () => { if (ride === "foot") return; if (ride) { render(ride, base); if (ride === "plane") render("prop", mul(base, mul(move(0, 1.6, 4.2), rotZ(clock * (8 + c.v))))); return; } if (c.chute) render("chute", base); render("me", mul(base, mul(move(0, .04 + c.h, 0), mul(rotX(c.bp), rotZ(c.br))))); tyres.forEach((t, i) => { const s = wr * (t.flat ? .7 : 1); render(t.flat ? "rim" : "wheel", mul(base, mul(move((i % 2 ? -1 : 1) * S.w * .46, .37 * s + t.j, (i < 2 ? 1 : -1) * S.len * .31), mul(rotY(i < 2 ? -c.st * .5 : 0), mul(rotX(c.spin), mul(scale(s), fat)))))); }); };
+    const mine = () => { if (ride === "foot") return; if (ride) { render(ride, base); if (ride === "plane") render("prop", mul(base, mul(move(0, 1.6, 4.2), rotZ(clock * (8 + c.v))))); return; } if (c.chute) render("chute", base); render("me", mul(base, mul(move(0, .04 + c.h, 0), mul(rotX(c.bp), rotZ(c.br))))); tyres.forEach((t, i) => { const s = wr * (t.flat ? .7 : 1); render(t.flat ? "rim" : "wheel", mul(base, mul(move((i % 2 ? -1 : 1) * S.w * .46, .37 * s + t.j, (i < 2 ? 1 : -1) * S.len * .31), mul(rotY(i < 2 ? -c.st * .5 : 0), mul(rotX(c.spin), mul(scale(s), fat)))))); }); if (S.tr) { for (const x of [-1, 1]) render("wheel", mul(base, mul(move(x * S.w * .46, .37 * wr, axles(S)[2][0]), mul(rotX(c.spin), mul(scale(wr), fat))))); drawTrailer(trl ||= trailStep(null, c, S, 0), S); } };
     const others = d => { for (const o of traffic) if (seen(o, d)) render(o.mesh, mul(move(o.x, max(0, dune(o.x, o.z)), o.z), rotY(o.a))); if (chase) for (const o of chase.cops) render("cop", mul(move(o.x, ground(o.x, o.z), o.z), rotY(o.a))); for (const k of cones) if (seen(k, d * .5)) render("cone", mul(move(k.x, k.y, k.z), mul(rotX(k.rx), rotZ(k.rz)))); };
     const vis = Object.keys(SEEN).filter(k => { const [x, z, u, v] = SEEN[k]; return hypot(max(0, abs(eye[0] - x) - u), max(0, abs(eye[2] - z) - v)) < gq.far; }), homeV = vis.includes("home"); render("base"); render("baseC"); if (homeV) { render("land"); render("cast"); } for (const v of vis) if (v !== "home") { render(v); render(v + "C"); } if (vis.includes("ny")) render("neon" + floor(clock * .7) % 2); mine(); others(gq.near); others2(); crew(); drawMates(man, seen, gq.near * 1.4); gold.forEach((g, i) => { if (!save.gold.includes(i) && seen(g, 400)) render("gold", mul(move(g.x, max(0, dune(g.x, g.z)) + .7 + sin(clock * 2) * .2, g.z), rotY(clock * 2))); });
     const s = skyP.u; gl.useProgram(skyP.p); gl.uniform3fv(s.X, X); gl.uniform3fv(s.Y, Y); gl.uniform3fv(s.Z, Z); gl.uniform3fv(s.L, l.L); gl.uniform3fv(s.F, l.F); gl.uniform3fv(s.T, l.T); gl.uniform2f(s.R, t * asp, t); gl.uniform4fv(s.Q, Q);
@@ -1312,7 +1366,7 @@ function garage() {
   MODE.forEach((m, i) => chip("modes", m.name, m.sub, save.mode === i, false, () => { setMode(i); garage(); })); SKY.forEach(([n, d], i) => chip("sky", n, d, save.sky === i, false, () => { setSky(i); garage(); })); LAMPS.forEach((m, i) => chip("lamps", m.name, ["بدون ضوء", "للمدينة", "للطرق المظلمة", "تضيء بعيدًا جدًا"][i], save.lamp === i, false, () => { setLamp(i); garage(); }));
   [["مع تعليمات", "نصائح أثناء التطعيس", true], ["بدون تعليمات", "قيادة حرة", false]].forEach(([n, d, v]) => chip("tips", n, d, save.tips === v, false, () => { setTips(v); garage(); }));
   [["تلقائي", PHONE ? "حسب سرعة جوالك" : "أعلى جودة"], ["خفيف", "بدون ظلال، ومسافة أقصر"], ["متوسط", "متوازن"], ["عالي", "كل التفاصيل"]].forEach(([n, d], i) => chip("gfx", n, d, save.gfx === i, false, () => { save.gfx = i; store(); resize(); garage(); }));
-  CARS.forEach((c, i) => { const own = save.own.includes(i); chip("cars", c.name, own ? (save.car === i ? "تقودها الآن" : "ملكك") : num(c.price) + " ريال", save.car === i, !own && save.money < c.price, () => buy(own ? 0 : c.price, () => { if (!own) save.own.push(i); save.car = i; if (!c.awd) { drv.m = 0; drv.lock = false; winch = null; } })); });
+  CARS.forEach((c, i) => { const own = save.own.includes(i); chip("cars", c.name, (c.sub ? c.sub + " · " : "") + (own ? (save.car === i ? "تقودها الآن" : "ملكك") : num(c.price) + " ريال"), save.car === i, !own && save.money < c.price, () => buy(own ? 0 : c.price, () => { if (!own) save.own.push(i); save.car = i; if (!c.awd) { drv.m = 0; drv.lock = false; winch = null; } })); });
   for (const k in UPS) { const l = save.up[k], p = UPS[k][1] * (l + 1) * (l + 1); chip("ups", `${UPS[k][0]} ${l}/3`, l === 3 ? "مكتمل" : num(p) + " ريال", l === 3, l === 3 || save.money < p, () => buy(p, () => save.up[k]++)); }
   $("rigBox").hidden = !ME.awd; $("rigNo").hidden = !!ME.awd; if (ME.awd) { $("rigName").textContent = ME.name; const k = rigOf(save.car); for (const q in RIG) RIG[q].forEach(([n, d, p], i) => { const own = i <= k[q][0], cost = own ? 0 : RIG[q].slice(k[q][0] + 1, i + 1).reduce((a, b) => a + b[2], 0); chip("rig" + q.toUpperCase(), n, d + (k[q][1] === i ? " · مركّبة" : own ? " · ملكك" : " · " + num(cost) + " ريال"), k[q][1] === i, !own && save.money < cost, () => buy(cost, () => { k[q][0] = max(k[q][0], i); k[q][1] = i; })); }); }
   PAINT.forEach(([n, c], i) => chip("paint", n, "", save.paint === i, false, () => buy(0, () => save.paint = i), `rgb(${c.map(v => v * 255)})`));
@@ -1462,20 +1516,24 @@ function netStep(dt) { // حركة سلسة بين الرسائل، واصطدا
   for (const r of mates.values()) {
     if (!live(r)) continue; const age = min(.4, (performance.now() - r.at) / 1000), k = 1 - exp(-11 * dt);
     r.x += r.vx * dt; r.y += r.vy * dt; r.z += r.vz * dt; r.x += (r.sx + r.vx * age - r.x) * k; r.y += (r.sy + r.vy * age - r.y) * k; r.z += (r.sz + r.vz * age - r.z) * k; r.a += wrap(r.sa - r.a) * k; r.pitch += (r.sp - r.pitch) * k; r.roll += (r.sr - r.roll) * k; r.spin += r.vf / (.37 * r.S.wr) * dt; r.ph += r.vf * dt * 3.1;
+    r.T = r.S.tr ? trailStep(r.T, r.ride ? { x: r.park[0], z: r.park[1], a: r.park[2], y: ground(r.park[0], r.park[1]) } : r, r.S, dt) : null;
     if (state !== "play") continue; const S = r.S, back = s => [r.x - sin(r.a) * S.len * .31 + cos(r.a) * .85 * s, r.z - cos(r.a) * S.len * .31 - sin(r.a) * .85 * s];
     if (!r.ride && hypot(r.x - c.x, r.z - c.z) < 250) {
       const tint = r.flags & 4 ? [.86,.68,.47] : SMOKE[r.info.smoke][1] || [0, 2.1, 4.2].map(v => .6 + .4 * sin(clock * 3 + v));
       if (r.flags & 1 && Math.random() < dt * 60) for (const s of [-1, 1]) { const p = back(s); puff(p[0], r.y + .3, p[1], r.vx * .15 + rand(-1, 1), 1, r.vz * .15 + rand(-1, 1), tint, .5, rand(.7, 1.3)); }
       if (r.flags & 2) for (const s of [-.5, .5]) puff(r.x - sin(r.a) * S.len * .55 + cos(r.a) * s, r.y + .35, r.z - cos(r.a) * S.len * .55 - sin(r.a) * s, r.vx * .7, 0, r.vz * .7, [.3,.8,1], .22, .14);
     }
-    const dx = c.x - r.x, dz = c.z - r.z, d = hypot(dx, dz) || .01; if (d > 4) r.ok = true; // لا تصادم حتى تبتعدا أول مرة
-    if (ride || r.ride || !r.ok || d > 2.7 || abs(c.y - r.y) > 1.6) continue;
-    const nx = dx / d, nz = dz / d, rel = (c.vx - r.vx) * nx + (c.vz - r.vz) * nz; c.x += nx * (2.7 - d) * .5; c.z += nz * (2.7 - d) * .5; if (rel < 0) { c.vx -= nx * rel * .6; c.vz -= nz * rel * .6; crash(nx, nz, -rel); }
+    const dx = c.x - r.x, dz = c.z - r.z, d = hypot(dx, dz) || .01; if (d > (r.S.tr || ME.tr ? 13 : 4)) r.ok = true; // لا تصادم حتى تبتعدا أول مرة
+    if (!ride && r.ok && r.T && c.y - r.T.y < 2) { const k = trailHit(r.T, S, c.x, c.z, 1.1); if (k) { const v = (c.vx - r.vx) * k[0] + (c.vz - r.vz) * k[1]; c.x += k[0] * k[2]; c.z += k[1] * k[2]; if (v < 0) { c.vx -= k[0] * v; c.vz -= k[1] * v; crash(k[0], k[1], -v); } } } // مقطورة صديقك
+    const RR = ME.tr || S.tr ? 3.4 : 2.7, MM = ME.tr && !S.tr ? .25 : S.tr && !ME.tr ? .95 : .6;
+    if (ride || r.ride || !r.ok || d > RR || abs(c.y - r.y) > 1.6) continue;
+    const nx = dx / d, nz = dz / d, rel = (c.vx - r.vx) * nx + (c.vz - r.vz) * nz; c.x += nx * (RR - d) * .5; c.z += nz * (RR - d) * .5; if (rel < 0) { c.vx -= nx * rel * MM; c.vz -= nz * rel * MM; crash(nx, nz, -rel); }
   }
 }
 function drawMates(man, seen, d) {
   for (const r of mates.values()) if (live(r)) {
-    const S = r.S, body = (x, y, z, a, p, q, sp, st) => { const b = mul(mul(move(x, y, z), rotY(a)), mul(rotX(p), rotZ(q))), fat = [S.ww,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]; render("mate" + r.id, mul(b, move(0, .04, 0))); for (let i = 0; i < 4; i++) render("wheel", mul(b, mul(move((i % 2 ? -1 : 1) * S.w * .46, .37 * S.wr, (i < 2 ? 1 : -1) * S.len * .31), mul(rotY(i < 2 ? -st * .5 : 0), mul(rotX(sp), mul(scale(S.wr), fat)))))); };
+    if (r.T && seen({ x: r.T.hx, z: r.T.hz }, d)) drawTrailer(r.T, r.S);
+    const S = r.S, body = (x, y, z, a, p, q, sp, st) => { const b = mul(mul(move(x, y, z), rotY(a)), mul(rotX(p), rotZ(q))), fat = [S.ww,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]; render("mate" + r.id, mul(b, move(0, .04, 0))); for (const [z, k] of axles(S)) for (const e of [-1, 1]) render("wheel", mul(b, mul(move(e * S.w * .46, .37 * S.wr, z), mul(rotY(k ? 0 : -st * .5), mul(rotX(sp), mul(scale(S.wr), fat)))))); };
     if (r.ride && seen({ x: r.park[0], z: r.park[1] }, d)) body(r.park[0], ground(r.park[0], r.park[1]), r.park[1], r.park[2], 0, 0, 0, 0);
     if (!seen(r, r.ride === "plane" ? d * 3 : d)) continue;
     if (!r.ride) body(r.x, r.y, r.z, r.a, r.pitch, r.roll, r.spin, r.st); else if (r.ride === "foot") man(r, "pMe", abs(r.vf), r.ph, r.y);
@@ -1485,7 +1543,7 @@ function drawMates(man, seen, d) {
 function mateLights(spr, night, seen) { if (night > .15) for (const r of mates.values()) if (live(r) && !r.ride && r.lamp && seen(r, 300)) for (const s of [-1, 1]) spr(r.x + sin(r.a) * (r.S.len / 2 + .15) + cos(r.a) * s * r.S.w * .36, r.y + r.S.y + r.S.bh * .5, r.z + cos(r.a) * (r.S.len / 2 + .15) - sin(r.a) * s * r.S.w * .36, [0, .55, .85, 1.1][r.lamp] * night, [1,.97,.85,.75]); }
 function nameTags(M) { // أسماء اللاعبين فوق سياراتهم
   for (const r of mates.values()) {
-    r.tag ??= $("tags").appendChild(document.createElement("div")); const t = r.tag, h = r.ride === "plane" ? 5 : r.ride === "foot" ? 2.3 : 2.9, p = [r.x, r.y + h, r.z, 1], q = [0, 1, 3].map(i => M[i] * p[0] + M[4 + i] * p[1] + M[8 + i] * p[2] + M[12 + i]), dist = hypot(r.x - car.x, r.z - car.z);
+    r.tag ??= $("tags").appendChild(document.createElement("div")); const t = r.tag, h = r.ride === "plane" ? 5 : r.S.tr && !r.ride ? 4.6 : r.ride === "foot" ? 2.3 : 2.9, p = [r.x, r.y + h, r.z, 1], q = [0, 1, 3].map(i => M[i] * p[0] + M[4 + i] * p[1] + M[8 + i] * p[2] + M[12 + i]), dist = hypot(r.x - car.x, r.z - car.z);
     t.hidden = state !== "play" || !live(r) || q[2] < 1 || dist > 900; if (t.hidden) continue;
     t.style.color = TAGC[r.id]; t.style.transform = `translate(-50%, -100%) translate(${round((q[0] / q[2] + 1) / 2 * innerWidth)}px, ${round((1 - q[1] / q[2]) / 2 * innerHeight)}px)`;
     const s = r.info.name + (r.flags & 8 ? " ⏸" : "") + (dist > 60 ? ` · ${num(dist)} م` : "") + (r.pts > 20 ? `\n${num(r.pts)} × ${r.mult}` : ""); if (t.textContent !== s) t.textContent = s;

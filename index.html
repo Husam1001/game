@@ -57,6 +57,7 @@
   #mp button { background: #ffffff1a; border: 1px solid #fff5; border-radius: 9px; padding: 6px 16px; min-height: 42px; } #mp button.main { border-color: #4bd7ff; background: #4bd7ff33; font-weight: 700; } #mp button:disabled { opacity: .5; }
   #mp input, #mp textarea { font: inherit; color: #fff; background: #0006; border: 1px solid #fff5; border-radius: 9px; padding: 6px 12px; user-select: text; -webkit-user-select: text; max-width: 100%; } #mp textarea { display: block; width: 100%; height: 62px; resize: none; direction: ltr; margin: 6px 0; }
   #mp .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; } #mp small { opacity: .8; display: block; } #mpMsg { color: #8dffb4; font-weight: 700; } #mpMsg.bad { color: #ff9a8f; } #mpList { margin: 6px 0; padding: 0; list-style: none; font-weight: 700; } #mpList li { margin: 6px 0; } #mpList button { color: #fff; margin-inline-start: 8px; }
+  #mpCode { width: 110px; direction: ltr; text-align: center; text-transform: uppercase; font-weight: 700; } #mpRoom { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 8px 0; } #mpRoom > div { flex: 1 1 220px; } #mpQr { width: 148px; height: 148px; border-radius: 8px; image-rendering: pixelated; } #mpRoomIn { direction: ltr; text-align: right; font-size: 44px; line-height: 1.15; font-weight: 700; letter-spacing: 6px; color: #ffd84a; } #mpUrl { position: absolute; left: -9999px; }
   #tags { position: fixed; left: 0; top: 0; direction: ltr; pointer-events: none; } #tags div { position: absolute; left: 0; top: 0; white-space: pre; unicode-bidi: plaintext; text-align: center; font-weight: 700; font-size: 15px; line-height: 1.3; text-shadow: 0 1px 4px #000, 0 0 2px #000; }
   .items { display: flex; flex-wrap: wrap; gap: 8px; }
   .items button { background: #ffffff14; border: 2px solid #fff3; border-radius: 10px; padding: 5px 12px; line-height: 1.4; }
@@ -129,13 +130,16 @@
   <div id="mp" hidden>
     <div class="row"><label for="mpName">اسمك</label><input id="mpName" maxlength="16" placeholder="لاعب" autocomplete="off"></div>
     <p id="mpMsg" role="status"></p><ul id="mpList"></ul>
-    <div class="row" id="mpPick"><button id="mpCreate" class="main">أنشئ غرفة</button><button id="mpEnter">عندي دعوة</button></div>
+    <div class="row" id="mpPick"><button id="mpCreate" class="main">أنشئ غرفة</button><span>أو ادخل برمز</span><input id="mpCode" aria-label="رمز الغرفة" placeholder="K7PX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="mpEnter">ادخل</button></div>
+    <div id="mpRoom" hidden><canvas id="mpQr" role="img" aria-label="رمز QR لدخول الغرفة"></canvas><div><span>رمز الغرفة</span><div id="mpRoomIn"></div><div class="row" id="mpRoomBtn"><button id="mpShare0" class="main">مشاركة الرابط</button><button id="mpCopy0" class="main">نسخ الرابط</button></div><small id="mpTip">يفتح صديقك الرابط، أو يمسح QR بكاميرا جواله، أو يكتب الرمز في اللعبة.</small></div><input id="mpUrl" readonly tabindex="-1" aria-hidden="true"></div>
+    <details id="mpHand"><summary>الربط اليدوي (إذا ما اشتغل الرمز)</summary><div class="row" id="mpHandPick"><button id="mpHand1">ادعُ صديقًا</button><button id="mpHand2">عندي دعوة</button></div>
     <div id="mpHost" hidden><b>1. أرسل رابط الدعوة لصديقك</b><textarea id="mpLink" readonly aria-label="رابط الدعوة"></textarea><div class="row"><button id="mpCopy1">نسخ</button><button id="mpShare1">مشاركة</button><button id="mpNew">دعوة لصديق آخر</button></div><small>كل رابط لصديق واحد.</small>
       <b>2. الصق الرمز الذي رد به عليك</b><textarea id="mpAns" aria-label="رمز رد صديقك" autocomplete="off" spellcheck="false"></textarea><div class="row"><button id="mpOk" class="main">اتصل</button></div></div>
     <div id="mpJoin" hidden><div id="mpInvBox"><b>1. الصق رابط الدعوة</b><textarea id="mpInv" aria-label="رابط الدعوة الذي وصلك" autocomplete="off" spellcheck="false"></textarea><div class="row"><button id="mpRead" class="main">التالي</button></div></div>
       <div id="mpReplyBox" hidden><b>2. أرسل هذا الرمز لصاحب الدعوة</b><textarea id="mpReply" readonly aria-label="رمز الرد"></textarea><div class="row"><button id="mpCopy2">نسخ</button><button id="mpShare2">مشاركة</button></div></div></div>
+    </details>
     <div class="row"><button id="mpLeave" hidden>اطلع من الغرفة</button></div>
-    <small>الاتصال مباشر بين أجهزتكم، حتى 6 لاعبين. الرابط والرمز يحتويان عنوان الإنترنت (IP) لجهازك، فأرسلهما لمن تثق به فقط.</small>
+    <small>حتى 6 لاعبين. خدمة PeerJS المجانية تربطكم في البداية فقط، ثم يصير اللعب مباشرًا بين أجهزتكم. عنوان الإنترنت (IP) لكل جهاز يصل إلى أجهزة الغرفة، فشارك الرمز مع من تثق به فقط.</small>
   </div>
   <p id="iosHint" hidden>📲 لتثبيت اللعبة على الآيفون: افتحها في سفاري، ثم اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».</p>
   <div class="cols">
@@ -1353,9 +1357,9 @@ document.querySelectorAll("#touch button").forEach(b => {
   b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { keys.delete(k); b.classList.remove("on"); b.style.background = ""; if (q) ta[q] = 1; };
 });
 /* ---------- اللعب الجماعي ----------
-   اتصال مباشر بين الأجهزة (WebRTC) بدون سيرفر للعبة. المضيف يرسل رابط دعوة، والصديق يرد برمز، ثم يتصلان.
+   اتصال مباشر بين الأجهزة (WebRTC) بدون سيرفر للعبة. الدخول برمز غرفة، أو يدويًا بتبادل رمزين إذا تعطلت خدمة الربط.
    المضيف في الوسط ويمرر بيانات كل ضيف إلى البقية. كل جهاز يحسب سيارته بنفسه ويرسل مكانها فقط. */
-const NET = { max: 6, hz: 15, ice: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
+const NET = { max: 6, hz: 15, sig: "wss://0.peerjs.com/peerjs", ice: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
 const mates = new Map(), links = new Map(), invites = new Map(); // mates: اللاعبون الآخرون، links: الاتصالات المفتوحة، invites: دعوات تنتظر الرد
 let role = null, myId = 0, netSeq = 0, sentMe = "", joinPc = null, placed = false, netGen = 0;
 const TAGC = ["#ffd84a", "#4bd7ff", "#ff7ac0", "#7dff8a", "#ffa04b", "#c39bff"], RIDES = [null, "foot", "plane", "boat"];
@@ -1402,32 +1406,33 @@ async function accept(text) { // المضيف: رد الصديق
 const FAILED = "ما قدرت الأجهزة تتصل ببعضها. جرّبوا دعوة جديدة، أو اتصلوا بنفس الواي فاي: بعض شبكات الجوال تمنع الاتصال المباشر.";
 async function join(text) { // الضيف: يقرأ الدعوة ويعيد رمز الرد
   const o = await unpack(text, "o"); leaveRoom(true); const gen = netGen, l = joinPc = newPc(); role = "guest"; placed = false;
-  l.ctl.onopen = () => { l.open = true; links.set(0, l); sentMe = ""; };
+  guestOpen(l);
   try { await l.pc.setRemoteDescription({ type: "offer", sdp: o.s }); await l.pc.setLocalDescription(await l.pc.createAnswer()); } catch { leaveRoom(true); throw Error("الدعوة غير صالحة. اطلب رابطًا جديدًا."); }
   await gathered(l.pc); if (gen !== netGen) return; return { host: cleanName(o.n), code: await pack({ k: "a", i: o.i, s: l.pc.localDescription.sdp }) };
 }
 function welcome(l) { // المضيف: اكتمل الاتصال
-  clearTimeout(l.wait); let id = 1; while (links.has(id)) id++; l.id = id; l.open = true; links.set(id, l); tell(l, { t: "you", id }); tell(l, { t: "info", id: 0, ...myInfo() });
+  clearTimeout(l.wait); l.seen = performance.now(); if (links.size + 1 >= NET.max) { tell(l, { t: "end" }); setTimeout(() => l.pc.close(), 300); return; } let id = 1; while (links.has(id)) id++; l.id = id; l.open = true; links.set(id, l); tell(l, { t: "you", id }); tell(l, { t: "info", id: 0, ...myInfo() });
   for (const [k, r] of mates) tell(l, { t: "info", id: k, ...r.info });
 }
 function onCtl(l, m) {
   l.seen = performance.now();
   if (role === "host") { if (m.t === "info") { const q = cleanInfo(m); setMate(l.id, q); for (const o of links.values()) if (o !== l) tell(o, { t: "info", id: l.id, ...q }); } return; }
-  if (m.t === "you") { myId = int(m.id, NET.max - 1); room(); } else if (m.t === "info") { const id = int(m.id, NET.max - 1); if (id !== myId) setMate(id, cleanInfo(m)); } else if (m.t === "bye") dropMate(int(m.id, NET.max - 1)); else if (m.t === "end") lost(l);
+  if (m.t === "you") { myId = int(m.id, NET.max - 1); room(); } else if (m.t === "info") { const id = int(m.id, NET.max - 1); if (id !== myId) setMate(id, cleanInfo(m)); } else if (m.t === "bye") dropMate(int(m.id, NET.max - 1)); else if (m.t === "end") lost(l, true);
 }
 function setMate(id, q) {
+  if (q.name === "لاعب") q.name += " " + (id + 1);
   const old = mates.get(id), r = old || { id, seq: -1, x: 0, y: -99, z: 0, a: 0, vx: 0, vz: 0, spin: 0, ph: 0, st: 0, pitch: 0, roll: 0, ok: false, at: -1e9, pts: 0, mult: 1, ride: null, park: [0, 0, 0] };
   r.info = q; r.S = specOf(q.car, ...q.rig); if (gl) buffer("mate" + id, carMesh(r.S, PAINT[q.paint][1])); mates.set(id, r);
   if (!old) { toast(`👋 ${q.name} دخل معك`, TAGC[id], 2.5); tone(660, .15, .2); tone(990, .2, .2, 990, .12); } room();
 }
 function dropMate(id) { const r = mates.get(id); if (!r) return; mates.delete(id); r.tag?.remove(); toast(`${r.info.name} طلع من اللعب`, "#fff", 2); room(); }
-function lost(l) {
+function lost(l, ended) {
   if (role === "host") { if (links.get(l.id) !== l) return; links.delete(l.id); l.pc.close(); dropMate(l.id); for (const o of links.values()) tell(o, { t: "bye", id: l.id }); }
-  else if (l === joinPc) { leaveRoom(true); toast("انقطع الاتصال بالمضيف", "#ff8f8f", 2.5); say("انقطع الاتصال بالمضيف. اطلب دعوة جديدة إذا أردت الرجوع.", true); }
+  else if (l === joinPc && l.open) { const code = roomCode; leaveRoom(true); if (code && !ended) { rejoin(code); return; } toast(ended ? "المضيف أنهى الغرفة" : "انقطع الاتصال بالمضيف", "#ff8f8f", 2.5); say(ended ? "المضيف أنهى الغرفة." : "انقطع الاتصال بالمضيف. اطلب دعوة جديدة إذا أردت الرجوع.", true); }
 }
 function leaveRoom(quiet) {
-  netGen++; const all = [...links.values(), ...invites.values()]; if (role === "host") for (const l of links.values()) tell(l, { t: "end" }); if (joinPc) all.push(joinPc);
-  role = joinPc = null; myId = 0; sentMe = ""; links.clear(); invites.clear(); for (const r of mates.values()) r.tag?.remove(); mates.clear();
+  netGen++; const all = [...links.values(), ...invites.values(), ...calls.values()]; if (role === "host") for (const l of links.values()) tell(l, { t: "end" }); if (joinPc) all.push(joinPc);
+  role = joinPc = null; myId = 0; sentMe = ""; links.clear(); invites.clear(); calls.clear(); sig?.close(); sig = null; roomCode = null; for (const r of mates.values()) r.tag?.remove(); mates.clear();
   for (const l of new Set(all)) { clearTimeout(l.wait); setTimeout(() => l.pc.close(), 200); } room(); if (!quiet) say("طلعت من الغرفة.");
 }
 function onPos(l, m) { // [رقم اللاعب، التسلسل، ...الحالة]
@@ -1442,7 +1447,7 @@ const post = (l, s) => { if (l.pos.readyState === "open" && l.pos.bufferedAmount
 const beside = (r, k = 1) => { const [x, z, a] = r.ride && r.ride !== "foot" ? r.park : [r.x, r.z, r.a], s = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 3.6; return [x + cos(a) * s, z - sin(a) * s, a]; }; // مكان بجانب لاعب
 function sendMe() {
   if (!links.size) return; const now = performance.now();
-  for (const l of [...links.values()]) if (now - l.seen > 45000) lost(l); // جهاز سكت طويلًا
+  for (const l of [...links.values()]) if (now - l.seen > (role === "guest" && roomCode ? 12000 : 45000)) lost(l); // جهاز سكت طويلًا
   const q = JSON.stringify(myInfo()); if (q !== sentMe) { sentMe = q; for (const l of links.values()) tell(l, { t: "info", id: myId, ...JSON.parse(q) }); }
   const c = car, on = state === "play", p = parked || c, n = v => Math.round(v * 100) / 100, fl = c.flip ? c.flip.s * c.flip.end * smooth(0, 1.1, c.flip.t) : 0;
   const s = [myId, ++netSeq, n(c.x), n(c.y - (ride ? 0 : c.sink * .34)), n(c.z), n(wrap(c.a)), n(c.pitch), n(c.roll + fl), ...(on ? [n(c.vx), n(c.air ? c.vy : 0), n(c.vz)] : [0, 0, 0]), n(c.st), max(0, RIDES.indexOf(ride)), on ? (c.drift ? 1 : 0) + (c.boost ? 2 : 0) + (c.sand ? 4 : 0) : 8, save.lamp, round(pend), mult, n(p.x), n(p.z), n(wrap(p.a)), on ? n(c.vf) : 0];
@@ -1488,28 +1493,107 @@ function mateDots(g, k, ox, oy, s, edge) { // على الخريطة؛ edge يب�
   for (const r of mates.values()) if (live(r)) { let [x, y] = mp(r.x, r.z); x = x * k + ox; y = y * k + oy; if (edge) { const d = hypot(x - 160, y - 160); if (d > edge) { x = 160 + (x - 160) / d * edge; y = 160 + (y - 160) / d * edge; } } g.fillStyle = TAGC[r.id]; g.strokeStyle = "#000"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); g.stroke(); }
 }
 
+/* الغرفة: رمز من أربعة أحرف. خدمة PeerJS المجانية توصل رسائل التعارف بين الأجهزة فقط، ثم يصير الاتصال مباشرًا */
+let sig = null, roomCode = null, calls = new Map(); // calls: أصدقاء في طور الاتصال بالمضيف
+const ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), v => ABC[v % ABC.length]).join(""), myPeer = "tafheet-p-" + rid(16);
+const readCode = t => { const s = String(t).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).toUpperCase(), m = /ROOM=([A-Z0-9]{4})/.exec(s)?.[1] || s.replace(/[\s-]/g, ""); return m.length === 4 && [...m].every(c => ABC.includes(c)) ? m : null; };
+const NOSIG = "خدمة الربط لا ترد الآن. تأكد من الإنترنت وجرّب مرة ثانية، أو استخدم «الربط اليدوي» تحت.";
+function signal(id, onMsg) { // يعيد قناة التعارف بعد فتحها، ويعيد فتحها إذا انقطعت
+  return new Promise((ok, no) => {
+    const token = rid(12), o = { dead: false, send: (type, dst, payload) => { if (o.ws?.readyState === 1) o.ws.send(JSON.stringify({ type, dst, payload })); }, close: () => { o.dead = true; clearInterval(o.beat); clearTimeout(o.again); clearTimeout(o.late); o.ws?.close(); } }; let first = true;
+    const ready = () => { if (!first) return; first = false; clearTimeout(o.late); ok(o); }, fail = why => { if (!first) return; first = false; o.close(); no(Error(why)); };
+    o.open = () => {
+      if (o.dead || o.ws && o.ws.readyState < 2) return; let ws; try { ws = o.ws = new WebSocket(`${NET.sig}?key=peerjs&id=${id}&token=${token}&version=1.5.5`); } catch { return fail(NOSIG); }
+      ws.onopen = () => setTimeout(() => ws.readyState === 1 && ready(), 1500); // الخدمة لا ترسل OPEN عند الرجوع بنفس الاسم
+      ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } if (!m || o.dead) return; if (m.type === "OPEN") ready(); else if (m.type === "ID-TAKEN") fail("taken"); else if (m.type === "ERROR") fail(NOSIG); else onMsg(m); };
+      ws.onclose = () => { if (ws !== o.ws || o.dead) return; if (first) return fail(NOSIG); clearTimeout(o.again); o.again = setTimeout(o.open, 2500); };
+    };
+    o.late = setTimeout(() => fail(NOSIG), 10000); o.beat = setInterval(() => { if (o.ws?.readyState === 1) o.ws.send('{"type":"HEARTBEAT"}'); }, 5000); o.open();
+  });
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sig?.open(); });
+const trickle = (l, dst) => l.pc.onicecandidate = e => { if (e.candidate) sig?.send("CANDIDATE", dst, { c: e.candidate.toJSON() }); };
+async function addCand(l, c) { if (!c || typeof c.candidate !== "string") return; if (!l.pc.remoteDescription) { if ((l.cand ??= []).length < 40) l.cand.push(c); return; } try { await l.pc.addIceCandidate(c); } catch {} }
+const flush = l => { const q = l.cand || []; l.cand = []; for (const c of q) addCand(l, c); };
+
+async function openRoom() { // المضيف
+  leaveRoom(true); role = "host"; const gen = netGen; let o, code;
+  for (let k = 0; !o; k++) { code = rid(4); try { o = await signal("tafheet-room-" + code, onCall); } catch (e) { if (gen !== netGen) return; if (e.message !== "taken" || k > 4) { leaveRoom(true); throw e.message === "taken" ? Error(NOSIG) : e; } } if (gen !== netGen) { o?.close(); return; } }
+  sig = o; roomCode = code; room();
+}
+async function onCall(m) { // المضيف: صديق يطلب الدخول
+  const src = m.src, p = m.payload; if (role !== "host" || typeof src !== "string" || !p) return;
+  if (m.type === "CANDIDATE") { const l = calls.get(src); if (l) addCand(l, p.c); return; } if (m.type !== "OFFER" || typeof p.sdp !== "string") return;
+  for (const l of [...links.values()]) if (l.src === src) lost(l); const old = calls.get(src); if (old) { clearTimeout(old.wait); old.pc.close(); calls.delete(src); } // رجع بعد انقطاع
+  if (links.size + 1 >= NET.max || calls.size > 9) { sig?.send("ANSWER", src, { full: true }); return; }
+  const l = newPc(); l.src = src; calls.set(src, l); trickle(l, src); const end = () => { clearTimeout(l.wait); if (calls.get(src) === l) calls.delete(src); };
+  l.ctl.onopen = () => { end(); welcome(l); }; l.wait = setTimeout(() => { end(); if (!l.open) l.pc.close(); }, 30000);
+  try { await l.pc.setRemoteDescription({ type: "offer", sdp: p.sdp }); flush(l); await l.pc.setLocalDescription(await l.pc.createAnswer()); sig?.send("ANSWER", src, { sdp: l.pc.localDescription.sdp }); } catch { end(); l.pc.close(); }
+}
+async function enterRoom(code) { // الضيف: ينتهي عند اكتمال الاتصال
+  leaveRoom(true); role = "guest"; placed = false; roomCode = code; room(); const gen = netGen, l = joinPc = newPc(), dst = "tafheet-room-" + code; let done, bad, stage = "ما لقيت الغرفة " + code + ". تأكد من الرمز، وأن صاحب الغرفة فاتح اللعبة.";
+  const wait = new Promise((a, b) => { done = a; bad = b; }); wait.catch(() => {});
+  try {
+    const o = await signal(myPeer, m => {
+      if (gen !== netGen || m.src !== dst) return; const p = m.payload || {};
+      if (m.type === "EXPIRE" || m.type === "LEAVE") { if (!l.open && !l.pc.remoteDescription) bad(Error(stage)); } else if (m.type === "CANDIDATE") addCand(l, p.c);
+      else if (m.type === "ANSWER") { if (p.full) bad(Error(`الغرفة مكتملة: ${NET.max} لاعبين.`)); else if (typeof p.sdp === "string" && l.pc.signalingState === "have-local-offer") { stage = FAILED; l.pc.setRemoteDescription({ type: "answer", sdp: p.sdp }).then(() => flush(l), () => bad(Error(FAILED))); } }
+    });
+    if (gen !== netGen) { o.close(); return; } sig = o; trickle(l, dst); guestOpen(l, done); await l.pc.setLocalDescription(await l.pc.createOffer()); o.send("OFFER", dst, { sdp: l.pc.localDescription.sdp });
+    l.wait = setTimeout(() => bad(Error(stage)), 25000); await wait; clearTimeout(l.wait); o.close(); if (sig === o) sig = null;
+  } catch (e) { if (gen !== netGen) return; leaveRoom(true); throw e; }
+}
+const guestOpen = (l, f) => l.ctl.onopen = () => { l.open = true; l.seen = performance.now(); links.set(0, l); sentMe = ""; f?.(); };
+async function rejoin(code) { // انقطع الضيف: يحاول الرجوع وحده
+  for (let k = 1; k <= 6; k++) {
+    const gen = netGen; say(`انقطع الاتصال. أحاول الرجوع إلى الغرفة (${k} من 6)…`, true); await new Promise(r => setTimeout(r, 2000)); if (gen !== netGen || role) return;
+    try { await enterRoom(code); if (links.size) { toast("رجعت إلى الغرفة ✅", "#8dffb4", 2); return; } if (role) return; } catch { if (role) return; }
+  }
+  say("ما قدرت أرجع إلى الغرفة. أدخل الرمز من جديد.", true); toast("انقطع الاتصال بالغرفة", "#ff8f8f", 2.5);
+}
+
+/* رمز QR للرابط: ترميز بايت، تصحيح L، الإصدارات 1 إلى 5 */
+function qr(text) {
+  const d = [...new TextEncoder().encode(text)], v = [17, 32, 53, 78, 106].findIndex(n => d.length <= n) + 1; if (!v) return null;
+  const N = 17 + 4 * v, K = [19, 34, 55, 80, 108][v - 1], E = [7, 10, 15, 20, 26][v - 1], m = Array.from({ length: N }, () => Array(N).fill(null)), set = (x, y, b) => { if (x >= 0 && y >= 0 && x < N && y < N) m[y][x] = b ? 1 : 0; };
+  let bits = "0100" + d.length.toString(2).padStart(8, "0") + d.map(b => b.toString(2).padStart(8, "0")).join("") + "0000"; const w = bits.match(/.{1,8}/g).map(b => parseInt(b.padEnd(8, "0"), 2)); for (let i = 0; w.length < K; i++) w.push(i % 2 ? 17 : 236);
+  const gm = (a, b) => { let r = 0; for (; b; b >>= 1) { if (b & 1) r ^= a; a = a << 1 ^ (a & 128 ? 285 : 0); } return r; }; let g = [1], root = 1; for (let i = 0; i < E; i++) { const q = [...g, 0]; g.forEach((c, j) => q[j + 1] ^= gm(c, root)); g = q; root = gm(root, 2); }
+  const rem = [...w, ...Array(E).fill(0)]; for (let i = 0; i < K; i++) { const f = rem[i]; g.forEach((c, j) => rem[i + j] ^= gm(c, f)); } w.push(...rem.slice(K)); // تصحيح الأخطاء
+  for (const [X, Y] of [[3, 3], [N - 4, 3], [3, N - 4]]) for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const r = max(abs(x), abs(y)); set(X + x, Y + y, r !== 2 && r !== 4); }
+  if (v > 1) for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) set(N - 7 + x, N - 7 + y, max(abs(x), abs(y)) !== 1); for (let i = 8; i < N - 8; i++) { set(i, 6, i % 2 === 0); set(6, i, i % 2 === 0); }
+  const F = i => 0b111011111000100 >> i & 1; for (let i = 0; i < 15; i++) { if (i < 6) set(8, i, F(i)); else if (i < 8) set(8, i + 1, F(i)); else if (i === 8) set(7, 8, F(i)); else set(14 - i, 8, F(i)); if (i < 8) set(N - 1 - i, 8, F(i)); else set(8, N - 15 + i, F(i)); } set(8, N - 8, 1);
+  bits = w.map(b => b.toString(2).padStart(8, "0")).join(""); let k = 0; for (let R = N - 1, up = true; R > 0; R -= 2, up = !up) { if (R === 6) R--; for (let j = 0; j < N; j++) for (const x of [R, R - 1]) { const y = up ? N - 1 - j : j; if (m[y][x] === null) m[y][x] = (bits[k++] === "1" ? 1 : 0) ^ ((x + y) % 2 === 0 ? 1 : 0); } }
+  return m;
+}
+function drawQr(c, text) { const m = qr(text); c.hidden = !m; if (!m) return; const s = 6, n = m.length + 8, g = c.getContext("2d"); c.width = c.height = n * s; g.fillStyle = "#fff"; g.fillRect(0, 0, n * s, n * s); g.fillStyle = "#000"; m.forEach((r, y) => r.forEach((b, x) => { if (b) g.fillRect((x + 4) * s, (y + 4) * s, s, s); })); }
+
 /* نافذة اللعب الجماعي */
 function say(s, bad) { $("mpMsg").textContent = s; $("mpMsg").className = bad ? "bad" : ""; if (s && !$("mp").hidden) $("mpMsg").scrollIntoView({ block: "start" }); }
 function room() {
-  const on = role === "host" || links.size > 0, list = $("mpList"); list.textContent = ""; $("mpLeave").hidden = !role; $("mpPick").hidden = !!role; if (!role) $("mpHost").hidden = $("mpJoin").hidden = true;
-  if (role === "guest" && links.size) { $("mpJoin").hidden = true; } $("mpOpen").textContent = mates.size ? `👥 معك ${mates.size + 1} لاعبين` : "👥 العب مع أصدقائك";
+  const on = role === "host" || links.size > 0, hand = role && !roomCode, list = $("mpList"), host = role === "host" && roomCode; list.textContent = ""; $("mpLeave").hidden = !role; $("mpPick").hidden = !!role; $("mpHand").hidden = !!roomCode; $("mpHandPick").hidden = !!role; if (!hand) $("mpHost").hidden = $("mpJoin").hidden = true;
+  $("mpRoom").hidden = !roomCode; $("mpRoomIn").textContent = roomCode || ""; for (const e of ["mpQr", "mpRoomBtn", "mpTip"]) $(e).hidden = !host; if (host) { $("mpUrl").value = roomUrl(); drawQr($("mpQr"), roomUrl()); }
+  if (role === "guest" && links.size) { $("mpJoin").hidden = true; } $("mpOpen").textContent = mates.size ? `👥 معك ${mates.size + 1} لاعبين` : host ? "👥 غرفتك " + roomCode : "👥 العب مع أصدقائك";
   if (on && mates.size) { const li = document.createElement("li"); li.textContent = cleanName(save.name) + " (أنت)"; li.style.color = TAGC[myId]; list.append(li); }
   for (const r of mates.values()) { const li = document.createElement("li"), b = document.createElement("button"); li.textContent = r.info.name + " "; li.style.color = TAGC[r.id]; b.textContent = "اذهب إليه"; b.onclick = () => { if (!live(r)) { say("مكانه غير معروف الآن. انتظر لحظة وجرّب.", true); return; } if (chase) { say("أكمل المطاردة أولًا.", true); return; } r.ok = false; $("mp").hidden = true; travel("عند " + r.info.name, beside(r)); }; li.append(b); list.append(li); }
-  if (mates.size) say("متصلون. اضغط «انطلق» والعبوا.");
+  if (mates.size) say("متصلون. اضغط «انطلق» والعبوا."); else if (host) say("غرفتك جاهزة. أرسل الرابط لأصدقائك، ويدخلون وحدهم حتى وأنت تلعب.");
 }
 async function busy(b, f) { b.disabled = true; try { await f(); } catch (e) { say(e.message || "صار خطأ. جرّب مرة ثانية.", true); } b.disabled = false; }
 async function copy(id) { const t = $(id); try { await navigator.clipboard.writeText(t.value); } catch { t.select(); document.execCommand("copy"); } say("تم النسخ ✅"); }
+const roomUrl = () => location.href.split("#")[0] + "#room=" + roomCode;
+const create = () => busy($("mpCreate"), async () => { say("جارٍ فتح الغرفة…"); await openRoom(); });
+const enter = v => { if (role || $("mpEnter").disabled) return; const c = readCode(v); if (!c) { say("الرمز أربعة أحرف أو أرقام إنجليزية، مثل K7PX.", true); return; } $("mpCode").value = ""; $("mpCode").blur(); return busy($("mpEnter"), async () => { const p = enterRoom(c); say(`جارٍ الدخول إلى الغرفة ${c}…`); await p; }); };
 const newInvite = () => busy($("mpNew"), async () => { $("mpHost").hidden = false; $("mpPick").hidden = true; $("mpLink").value = ""; say("جارٍ تجهيز الدعوة…"); let c; try { c = await invite(); } catch (e) { if (!links.size) leaveRoom(true); throw e; } if (!c) return; $("mpLink").value = location.href.split("#")[0] + "#join=" + c; $("mpLeave").hidden = false; say("الدعوة جاهزة. أرسلها لصديق واحد."); });
 const openJoin = v => { $("mpPick").hidden = true; $("mpJoin").hidden = false; $("mpReplyBox").hidden = true; $("mpInvBox").hidden = false; $("mpInv").value = v || ""; $("mpLeave").hidden = false; if (v) readInvite(); };
 const readInvite = () => busy($("mpRead"), async () => { say("جارٍ قراءة الدعوة…"); const v = $("mpInv").value, r = await join(v); if (!r) return; $("mpPick").hidden = true; $("mpJoin").hidden = false; $("mpLeave").hidden = false; $("mpReply").value = r.code; $("mpReplyBox").hidden = false; $("mpInvBox").hidden = true; say(`أرسل الرمز إلى ${r.host}، وخلّ هذه الصفحة مفتوحة حتى يلصقه عنده.`); });
 if (window.RTCPeerConnection) {
   $("mpName").value = save.name || ""; $("mpName").onchange = () => { save.name = cleanName($("mpName").value); $("mpName").value = save.name; store(); };
   $("mpOpen").onclick = () => { $("mp").hidden = !$("mp").hidden; if (!$("mp").hidden) $("mp").scrollIntoView({ block: "nearest" }); };
-  $("mpCreate").onclick = $("mpNew").onclick = newInvite; $("mpEnter").onclick = () => { openJoin(""); say("الصق رابط الدعوة الذي وصلك."); }; $("mpRead").onclick = readInvite; $("mpLeave").onclick = () => leaveRoom();
+  $("mpCreate").onclick = create; $("mpEnter").onclick = () => enter($("mpCode").value); $("mpCode").onkeydown = e => { if (e.key === "Enter") enter($("mpCode").value); }; $("mpCode").oninput = () => { if (readCode($("mpCode").value)) enter($("mpCode").value); };
+  $("mpHand1").onclick = $("mpNew").onclick = newInvite; $("mpHand2").onclick = () => { openJoin(""); say("الصق رابط الدعوة الذي وصلك."); }; $("mpRead").onclick = readInvite; $("mpLeave").onclick = () => leaveRoom();
   $("mpOk").onclick = () => busy($("mpOk"), async () => { await accept($("mpAns").value); $("mpAns").value = ""; $("mpLink").value = ""; say("جارٍ الاتصال…"); });
-  $("mpCopy1").onclick = () => copy("mpLink"); $("mpCopy2").onclick = () => copy("mpReply");
-  for (const [b, id, t] of [["mpShare1", "mpLink", "تعال العب معي ملك التفحيط"], ["mpShare2", "mpReply", "رمز الرد"]]) { $(b).hidden = !navigator.share; $(b).onclick = () => $(id).value && navigator.share(id === "mpLink" ? { title: t, url: $(id).value } : { text: $(id).value }).catch(() => {}); }
-  const fromLink = () => { const m = /#join=(D[01][\w-]+)/.exec(location.hash); if (!m) return; history.replaceState(null, "", location.href.split("#")[0]); openMenu(); $("mp").hidden = false; if (role) { say("أنت في غرفة الآن. اطلع منها أولًا ثم افتح الدعوة من جديد.", true); return; } openJoin(m[1]); };
+  $("mpCopy0").onclick = () => copy("mpUrl"); $("mpCopy1").onclick = () => copy("mpLink"); $("mpCopy2").onclick = () => copy("mpReply");
+  for (const [b, id, t] of [["mpShare0", "mpUrl", "تعال العب معي ملك التفحيط"], ["mpShare1", "mpLink", "تعال العب معي ملك التفحيط"], ["mpShare2", "mpReply", "رمز الرد"]]) { $(b).hidden = !navigator.share; $(b).onclick = () => $(id).value && navigator.share(id !== "mpReply" ? { title: t, url: $(id).value } : { text: $(id).value }).catch(() => {}); }
+  const fromLink = () => { const h = location.hash, old = /#join=(D[01][\w-]+)/.exec(h), code = /^#room=/i.test(h) && readCode(h); if (!old && !code) return; history.replaceState(null, "", location.href.split("#")[0]); openMenu(); $("mp").hidden = false; if (role) { say("أنت في غرفة الآن. اطلع منها أولًا ثم افتح الدعوة من جديد.", true); return; } if (code) enter(code); else { $("mpHand").open = true; openJoin(old[1]); } };
   addEventListener("hashchange", fromLink); addEventListener("pagehide", e => { if (!e.persisted && role) leaveRoom(true); }); room(); say(""); fromLink();
 } else $("mpOpen").hidden = true;
 
